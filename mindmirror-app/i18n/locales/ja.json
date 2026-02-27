@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "あなたのAI心理カウンセラー",
+    "devLoginFailed": "開発ログイン失敗",
+    "devLoginError": "テストアカウントでサインインできませんでした。",
+    "signInFailed": "サインイン失敗",
+    "appleSignInError": "Appleサインインはまだ設定されていません。今は下の「ログインをスキップ」をご利用ください。",
+    "appleSignInIOS": "AppleサインインはiOSで利用可能です",
+    "skipLogin": "ログインをスキップ（開発用）"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "MindMirrorへようこそ",
+    "welcomeSubtitle": "お話しする準備ができたら、いつでもここにいます。",
+    "suggestion1": "調子はどうですか？",
+    "suggestion2": "気持ちを吐き出したい",
+    "suggestion3": "振り返りを手伝って",
+    "inputPlaceholder": "今、何を考えていますか...",
+    "connectionError": "接続エラー",
+    "connectionErrorMessage": "メッセージを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "messageFailed": "メッセージ送信失敗",
+    "messageFailedMessage": "MindMirrorは現在応答できませんでした。もう一度試しますか？",
+    "cancel": "キャンセル",
+    "retry": "再試行"
+  },
+  "journal": {
+    "headerTitle": "あなたの軌跡",
+    "generating": "生成中...",
+    "generateSummary": "今日のまとめを生成",
+    "noSession": "この日のセッションはありません",
+    "connectionError": "接続エラー",
+    "connectionErrorMessage": "ジャーナルの記録を読み込めませんでした。もう一度お試しください。",
+    "generationFailed": "生成失敗",
+    "noMessagesError": "この日の会話が見つかりません。まずチャットをしてから、まとめを生成してください。",
+    "generationError": "ジャーナルの記録を生成できませんでした。もう一度お試しください。"
+  },
+  "memories": {
+    "headerTitle": "覚えていること",
+    "headerSubtitle": "セッションからのメモ",
+    "emptyTitle": "まだ記憶がありません",
+    "emptySubtitle": "お話しするうちに、あなたにとって大切なことを記録していきます。",
+    "deleteTitle": "記憶を削除",
+    "deleteMessage": "この記憶を削除してもよろしいですか？",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "connectionError": "接続エラー",
+    "connectionErrorMessage": "記憶を読み込めませんでした。もう一度お試しください。",
+    "deleteError": "エラー",
+    "deleteErrorMessage": "記憶を削除できませんでした。もう一度お試しください。"
+  },
+  "tabs": {
+    "chat": "チャット",
+    "memories": "記憶",
+    "journal": "軌跡"
+  },
+  "errors": {
+    "networkError": "ネットワークエラー — 接続を確認してください。",
+    "sessionExpired": "セッション期限切れ",
+    "sessionExpiredMessage": "もう一度サインインしてください。"
+  },
+  "settings": {
+    "language": "言語",
+    "selectLanguage": "言語を選択",
+    "restartRequired": "再起動が必要です",
+    "restartMessage": "新しいテキスト方向を適用するには、アプリを再起動する必要があります。アプリを閉じてから再度開いてください。",
+    "ok": "OK"
+  }
+}

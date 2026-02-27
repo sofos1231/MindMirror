@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Il tuo psicologo IA",
+    "devLoginFailed": "Accesso sviluppatore fallito",
+    "devLoginError": "Impossibile accedere con l'account di test.",
+    "signInFailed": "Accesso fallito",
+    "appleSignInError": "L'accesso con Apple non è ancora configurato. Per ora usa \"Salta accesso\" qui sotto.",
+    "appleSignInIOS": "Accesso con Apple disponibile su iOS",
+    "skipLogin": "Salta accesso (Sviluppatore)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Benvenuto su MindMirror",
+    "welcomeSubtitle": "Sono qui ogni volta che sei pronto a parlare.",
+    "suggestion1": "Come stai?",
+    "suggestion2": "Ho bisogno di sfogarmi",
+    "suggestion3": "Aiutami a riflettere",
+    "inputPlaceholder": "A cosa stai pensando...",
+    "connectionError": "Errore di connessione",
+    "connectionErrorMessage": "Impossibile caricare i messaggi. Controlla la connessione e riprova.",
+    "messageFailed": "Invio messaggio fallito",
+    "messageFailedMessage": "MindMirror non è riuscito a rispondere in questo momento. Vuoi riprovare?",
+    "cancel": "Annulla",
+    "retry": "Riprova"
+  },
+  "journal": {
+    "headerTitle": "Il tuo percorso",
+    "generating": "Generazione in corso...",
+    "generateSummary": "Genera il riepilogo di oggi",
+    "noSession": "Nessuna sessione in questo giorno",
+    "connectionError": "Errore di connessione",
+    "connectionErrorMessage": "Impossibile caricare le voci del diario. Riprova.",
+    "generationFailed": "Generazione fallita",
+    "noMessagesError": "Nessuna conversazione trovata per questa data. Fai prima una chat, poi genera un riepilogo.",
+    "generationError": "Impossibile generare la voce del diario. Riprova."
+  },
+  "memories": {
+    "headerTitle": "Cosa ricordo",
+    "headerSubtitle": "Appunti dalle tue sessioni",
+    "emptyTitle": "Nessun ricordo ancora",
+    "emptySubtitle": "Mentre parliamo, annoterò le cose che contano per te.",
+    "deleteTitle": "Elimina ricordo",
+    "deleteMessage": "Sei sicuro di voler rimuovere questo ricordo?",
+    "cancel": "Annulla",
+    "delete": "Elimina",
+    "connectionError": "Errore di connessione",
+    "connectionErrorMessage": "Impossibile caricare i ricordi. Riprova.",
+    "deleteError": "Errore",
+    "deleteErrorMessage": "Impossibile eliminare il ricordo. Riprova."
+  },
+  "tabs": {
+    "chat": "Chat",
+    "memories": "Ricordi",
+    "journal": "Percorso"
+  },
+  "errors": {
+    "networkError": "Errore di rete — controlla la tua connessione.",
+    "sessionExpired": "Sessione scaduta",
+    "sessionExpiredMessage": "Accedi di nuovo."
+  },
+  "settings": {
+    "language": "Lingua",
+    "selectLanguage": "Seleziona lingua",
+    "restartRequired": "Riavvio necessario",
+    "restartMessage": "L'app deve essere riavviata per applicare la nuova direzione del testo. Chiudi e riapri l'app.",
+    "ok": "OK"
+  }
+}

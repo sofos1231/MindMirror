@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Seu Psicólogo com IA",
+    "devLoginFailed": "Falha no Login de Desenvolvimento",
+    "devLoginError": "Não foi possível entrar com a conta de teste.",
+    "signInFailed": "Falha ao Entrar",
+    "appleSignInError": "O login com Apple ainda não está configurado. Use \"Pular Login\" abaixo por enquanto.",
+    "appleSignInIOS": "Login com Apple disponível no iOS",
+    "skipLogin": "Pular Login (Dev)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Bem-vindo ao MindMirror",
+    "welcomeSubtitle": "Estou aqui sempre que você quiser conversar.",
+    "suggestion1": "Como você está?",
+    "suggestion2": "Preciso desabafar",
+    "suggestion3": "Me ajude a refletir",
+    "inputPlaceholder": "O que está na sua mente...",
+    "connectionError": "Erro de Conexão",
+    "connectionErrorMessage": "Não foi possível carregar as mensagens. Verifique sua conexão e tente novamente.",
+    "messageFailed": "Falha na Mensagem",
+    "messageFailedMessage": "O MindMirror não conseguiu responder agora. Gostaria de tentar novamente?",
+    "cancel": "Cancelar",
+    "retry": "Tentar Novamente"
+  },
+  "journal": {
+    "headerTitle": "Sua Jornada",
+    "generating": "Gerando...",
+    "generateSummary": "Gerar Resumo de Hoje",
+    "noSession": "Nenhuma sessão neste dia",
+    "connectionError": "Erro de Conexão",
+    "connectionErrorMessage": "Não foi possível carregar as entradas do diário. Tente novamente.",
+    "generationFailed": "Falha na Geração",
+    "noMessagesError": "Nenhuma conversa encontrada para esta data. Converse primeiro e depois gere um resumo.",
+    "generationError": "Não foi possível gerar a entrada do diário. Tente novamente."
+  },
+  "memories": {
+    "headerTitle": "O Que Eu Lembro",
+    "headerSubtitle": "Anotações das suas sessões",
+    "emptyTitle": "Nenhuma memória ainda",
+    "emptySubtitle": "Conforme conversamos, vou anotar as coisas que importam para você.",
+    "deleteTitle": "Excluir Memória",
+    "deleteMessage": "Tem certeza de que deseja remover esta memória?",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "connectionError": "Erro de Conexão",
+    "connectionErrorMessage": "Não foi possível carregar as memórias. Tente novamente.",
+    "deleteError": "Erro",
+    "deleteErrorMessage": "Não foi possível excluir a memória. Tente novamente."
+  },
+  "tabs": {
+    "chat": "Chat",
+    "memories": "Memórias",
+    "journal": "Jornada"
+  },
+  "errors": {
+    "networkError": "Erro de rede — verifique sua conexão.",
+    "sessionExpired": "Sessão Expirada",
+    "sessionExpiredMessage": "Por favor, entre novamente."
+  },
+  "settings": {
+    "language": "Idioma",
+    "selectLanguage": "Selecionar Idioma",
+    "restartRequired": "Reinício Necessário",
+    "restartMessage": "O aplicativo precisa ser reiniciado para aplicar a nova direção do texto. Feche e reabra o aplicativo.",
+    "ok": "OK"
+  }
+}

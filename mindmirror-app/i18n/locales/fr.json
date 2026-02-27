@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Votre psychologue IA",
+    "devLoginFailed": "Connexion dev échouée",
+    "devLoginError": "Impossible de se connecter avec le compte de test.",
+    "signInFailed": "Échec de la connexion",
+    "appleSignInError": "La connexion Apple n'est pas encore configurée. Utilisez « Passer la connexion » ci-dessous pour le moment.",
+    "appleSignInIOS": "Connexion Apple disponible sur iOS",
+    "skipLogin": "Passer la connexion (Dev)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Bienvenue sur MindMirror",
+    "welcomeSubtitle": "Je suis là quand vous êtes prêt(e) à parler.",
+    "suggestion1": "Comment allez-vous ?",
+    "suggestion2": "J'ai besoin de me défouler",
+    "suggestion3": "Aidez-moi à réfléchir",
+    "inputPlaceholder": "Qu'avez-vous en tête...",
+    "connectionError": "Erreur de connexion",
+    "connectionErrorMessage": "Impossible de charger les messages. Veuillez vérifier votre connexion et réessayer.",
+    "messageFailed": "Échec du message",
+    "messageFailedMessage": "MindMirror n'a pas pu répondre pour le moment. Souhaitez-vous réessayer ?",
+    "cancel": "Annuler",
+    "retry": "Réessayer"
+  },
+  "journal": {
+    "headerTitle": "Votre parcours",
+    "generating": "Génération en cours...",
+    "generateSummary": "Générer le résumé du jour",
+    "noSession": "Aucune session ce jour-là",
+    "connectionError": "Erreur de connexion",
+    "connectionErrorMessage": "Impossible de charger les entrées du journal. Veuillez réessayer.",
+    "generationFailed": "Échec de la génération",
+    "noMessagesError": "Aucune conversation trouvée pour cette date. Discutez d'abord, puis générez un résumé.",
+    "generationError": "Impossible de générer l'entrée du journal. Veuillez réessayer."
+  },
+  "memories": {
+    "headerTitle": "Ce dont je me souviens",
+    "headerSubtitle": "Notes de vos sessions",
+    "emptyTitle": "Aucun souvenir pour l'instant",
+    "emptySubtitle": "Au fil de nos conversations, je noterai les choses qui comptent pour vous.",
+    "deleteTitle": "Supprimer le souvenir",
+    "deleteMessage": "Êtes-vous sûr(e) de vouloir supprimer ce souvenir ?",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "connectionError": "Erreur de connexion",
+    "connectionErrorMessage": "Impossible de charger les souvenirs. Veuillez réessayer.",
+    "deleteError": "Erreur",
+    "deleteErrorMessage": "Impossible de supprimer le souvenir. Veuillez réessayer."
+  },
+  "tabs": {
+    "chat": "Discussion",
+    "memories": "Souvenirs",
+    "journal": "Parcours"
+  },
+  "errors": {
+    "networkError": "Erreur réseau — veuillez vérifier votre connexion.",
+    "sessionExpired": "Session expirée",
+    "sessionExpiredMessage": "Veuillez vous reconnecter."
+  },
+  "settings": {
+    "language": "Langue",
+    "selectLanguage": "Sélectionner la langue",
+    "restartRequired": "Redémarrage requis",
+    "restartMessage": "L'application doit redémarrer pour appliquer la nouvelle direction du texte. Veuillez fermer et rouvrir l'application.",
+    "ok": "OK"
+  }
+}

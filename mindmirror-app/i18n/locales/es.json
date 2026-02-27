@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Tu Psicólogo con IA",
+    "devLoginFailed": "Error de Inicio de Sesión Dev",
+    "devLoginError": "No se pudo iniciar sesión con la cuenta de prueba.",
+    "signInFailed": "Error al Iniciar Sesión",
+    "appleSignInError": "El inicio de sesión con Apple aún no está configurado. Usa \"Omitir Inicio de Sesión\" a continuación por ahora.",
+    "appleSignInIOS": "Inicio de sesión con Apple disponible en iOS",
+    "skipLogin": "Omitir Inicio de Sesión (Dev)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Bienvenido a MindMirror",
+    "welcomeSubtitle": "Estoy aquí cuando estés listo para hablar.",
+    "suggestion1": "¿Cómo estás?",
+    "suggestion2": "Necesito desahogarme",
+    "suggestion3": "Ayúdame a reflexionar",
+    "inputPlaceholder": "¿Qué tienes en mente...",
+    "connectionError": "Error de Conexión",
+    "connectionErrorMessage": "No se pudieron cargar los mensajes. Por favor, revisa tu conexión e inténtalo de nuevo.",
+    "messageFailed": "Error en el Mensaje",
+    "messageFailedMessage": "MindMirror no pudo responder en este momento. ¿Te gustaría intentarlo de nuevo?",
+    "cancel": "Cancelar",
+    "retry": "Reintentar"
+  },
+  "journal": {
+    "headerTitle": "Tu Camino",
+    "generating": "Generando...",
+    "generateSummary": "Generar Resumen de Hoy",
+    "noSession": "Sin sesión este día",
+    "connectionError": "Error de Conexión",
+    "connectionErrorMessage": "No se pudieron cargar las entradas del diario. Por favor, inténtalo de nuevo.",
+    "generationFailed": "Error al Generar",
+    "noMessagesError": "No se encontró conversación para esta fecha. Primero ten una charla y luego genera un resumen.",
+    "generationError": "No se pudo generar la entrada del diario. Por favor, inténtalo de nuevo."
+  },
+  "memories": {
+    "headerTitle": "Lo Que Recuerdo",
+    "headerSubtitle": "Notas de tus sesiones",
+    "emptyTitle": "Aún no hay recuerdos",
+    "emptySubtitle": "A medida que hablemos, anotaré las cosas que te importan.",
+    "deleteTitle": "Eliminar Recuerdo",
+    "deleteMessage": "¿Estás seguro de que quieres eliminar este recuerdo?",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "connectionError": "Error de Conexión",
+    "connectionErrorMessage": "No se pudieron cargar los recuerdos. Por favor, inténtalo de nuevo.",
+    "deleteError": "Error",
+    "deleteErrorMessage": "No se pudo eliminar el recuerdo. Por favor, inténtalo de nuevo."
+  },
+  "tabs": {
+    "chat": "Chat",
+    "memories": "Recuerdos",
+    "journal": "Camino"
+  },
+  "errors": {
+    "networkError": "Error de red — por favor, revisa tu conexión.",
+    "sessionExpired": "Sesión Expirada",
+    "sessionExpiredMessage": "Por favor, inicia sesión de nuevo."
+  },
+  "settings": {
+    "language": "Idioma",
+    "selectLanguage": "Seleccionar Idioma",
+    "restartRequired": "Reinicio Necesario",
+    "restartMessage": "La aplicación necesita reiniciarse para aplicar la nueva dirección de texto. Por favor, cierra y vuelve a abrir la aplicación.",
+    "ok": "Aceptar"
+  }
+}

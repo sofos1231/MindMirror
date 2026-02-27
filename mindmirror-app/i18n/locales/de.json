@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Dein KI-Psychologe",
+    "devLoginFailed": "Dev-Anmeldung fehlgeschlagen",
+    "devLoginError": "Anmeldung mit Testkonto nicht möglich.",
+    "signInFailed": "Anmeldung fehlgeschlagen",
+    "appleSignInError": "Apple-Anmeldung ist noch nicht konfiguriert. Verwende vorerst \"Anmeldung überspringen\" unten.",
+    "appleSignInIOS": "Apple-Anmeldung verfügbar auf iOS",
+    "skipLogin": "Anmeldung überspringen (Dev)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Willkommen bei MindMirror",
+    "welcomeSubtitle": "Ich bin hier, wann immer du bereit bist zu reden.",
+    "suggestion1": "Wie geht es dir?",
+    "suggestion2": "Ich muss mir Luft machen",
+    "suggestion3": "Hilf mir zu reflektieren",
+    "inputPlaceholder": "Was beschäftigt dich...",
+    "connectionError": "Verbindungsfehler",
+    "connectionErrorMessage": "Nachrichten konnten nicht geladen werden. Bitte überprüfe deine Verbindung und versuche es erneut.",
+    "messageFailed": "Nachricht fehlgeschlagen",
+    "messageFailedMessage": "MindMirror konnte gerade nicht antworten. Möchtest du es erneut versuchen?",
+    "cancel": "Abbrechen",
+    "retry": "Erneut versuchen"
+  },
+  "journal": {
+    "headerTitle": "Deine Reise",
+    "generating": "Wird erstellt...",
+    "generateSummary": "Zusammenfassung für heute erstellen",
+    "noSession": "Keine Sitzung an diesem Tag",
+    "connectionError": "Verbindungsfehler",
+    "connectionErrorMessage": "Tagebucheinträge konnten nicht geladen werden. Bitte versuche es erneut.",
+    "generationFailed": "Erstellung fehlgeschlagen",
+    "noMessagesError": "Kein Gespräch für dieses Datum gefunden. Führe zuerst ein Gespräch und erstelle dann eine Zusammenfassung.",
+    "generationError": "Tagebucheintrag konnte nicht erstellt werden. Bitte versuche es erneut."
+  },
+  "memories": {
+    "headerTitle": "Was ich mir gemerkt habe",
+    "headerSubtitle": "Notizen aus deinen Sitzungen",
+    "emptyTitle": "Noch keine Erinnerungen",
+    "emptySubtitle": "Während wir reden, notiere ich mir die Dinge, die dir wichtig sind.",
+    "deleteTitle": "Erinnerung löschen",
+    "deleteMessage": "Bist du sicher, dass du diese Erinnerung entfernen möchtest?",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "connectionError": "Verbindungsfehler",
+    "connectionErrorMessage": "Erinnerungen konnten nicht geladen werden. Bitte versuche es erneut.",
+    "deleteError": "Fehler",
+    "deleteErrorMessage": "Erinnerung konnte nicht gelöscht werden. Bitte versuche es erneut."
+  },
+  "tabs": {
+    "chat": "Chat",
+    "memories": "Erinnerungen",
+    "journal": "Reise"
+  },
+  "errors": {
+    "networkError": "Netzwerkfehler — bitte überprüfe deine Verbindung.",
+    "sessionExpired": "Sitzung abgelaufen",
+    "sessionExpiredMessage": "Bitte melde dich erneut an."
+  },
+  "settings": {
+    "language": "Sprache",
+    "selectLanguage": "Sprache auswählen",
+    "restartRequired": "Neustart erforderlich",
+    "restartMessage": "Die App muss neu gestartet werden, um die neue Textrichtung anzuwenden. Bitte schließe die App und öffne sie erneut.",
+    "ok": "OK"
+  }
+}

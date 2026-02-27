@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Your AI Psychologist",
+    "devLoginFailed": "Dev Login Failed",
+    "devLoginError": "Could not sign in with test account.",
+    "signInFailed": "Sign-In Failed",
+    "appleSignInError": "Apple Sign-In is not configured yet. Use \"Skip Login\" below for now.",
+    "appleSignInIOS": "Apple Sign-In available on iOS",
+    "skipLogin": "Skip Login (Dev)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Welcome to MindMirror",
+    "welcomeSubtitle": "I'm here whenever you're ready to talk.",
+    "suggestion1": "How are you?",
+    "suggestion2": "I need to vent",
+    "suggestion3": "Help me reflect",
+    "inputPlaceholder": "What's on your mind...",
+    "connectionError": "Connection Error",
+    "connectionErrorMessage": "Could not load messages. Please check your connection and try again.",
+    "messageFailed": "Message Failed",
+    "messageFailedMessage": "MindMirror could not respond right now. Would you like to try again?",
+    "cancel": "Cancel",
+    "retry": "Retry"
+  },
+  "journal": {
+    "headerTitle": "Your Journey",
+    "generating": "Generating...",
+    "generateSummary": "Generate Today's Summary",
+    "noSession": "No session this day",
+    "connectionError": "Connection Error",
+    "connectionErrorMessage": "Could not load journal entries. Please try again.",
+    "generationFailed": "Generation Failed",
+    "noMessagesError": "No conversation found for this date. Have a chat first, then generate a summary.",
+    "generationError": "Could not generate journal entry. Please try again."
+  },
+  "memories": {
+    "headerTitle": "What I Remember",
+    "headerSubtitle": "Notes from your sessions",
+    "emptyTitle": "No memories yet",
+    "emptySubtitle": "As we talk, I'll note the things that matter to you.",
+    "deleteTitle": "Delete Memory",
+    "deleteMessage": "Are you sure you want to remove this memory?",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "connectionError": "Connection Error",
+    "connectionErrorMessage": "Could not load memories. Please try again.",
+    "deleteError": "Error",
+    "deleteErrorMessage": "Could not delete memory. Please try again."
+  },
+  "tabs": {
+    "chat": "Chat",
+    "memories": "Memories",
+    "journal": "Journey"
+  },
+  "errors": {
+    "networkError": "Network error — please check your connection.",
+    "sessionExpired": "Session Expired",
+    "sessionExpiredMessage": "Please sign in again."
+  },
+  "settings": {
+    "language": "Language",
+    "selectLanguage": "Select Language",
+    "restartRequired": "Restart Required",
+    "restartMessage": "The app needs to restart to apply the new text direction. Please close and reopen the app.",
+    "ok": "OK"
+  }
+}

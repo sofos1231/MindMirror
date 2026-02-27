@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "طبيبك النفسي بالذكاء الاصطناعي",
+    "devLoginFailed": "فشل تسجيل دخول المطور",
+    "devLoginError": "تعذر تسجيل الدخول بحساب الاختبار.",
+    "signInFailed": "فشل تسجيل الدخول",
+    "appleSignInError": "تسجيل الدخول بحساب Apple غير مُهيّأ بعد. استخدم \"تخطي تسجيل الدخول\" أدناه في الوقت الحالي.",
+    "appleSignInIOS": "تسجيل الدخول بحساب Apple متاح على iOS",
+    "skipLogin": "تخطي تسجيل الدخول (مطور)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "مرحباً بك في MindMirror",
+    "welcomeSubtitle": "أنا هنا متى ما أردت التحدث.",
+    "suggestion1": "كيف حالك؟",
+    "suggestion2": "أحتاج أن أفضفض",
+    "suggestion3": "ساعدني على التأمل",
+    "inputPlaceholder": "ما الذي يشغل بالك...",
+    "connectionError": "خطأ في الاتصال",
+    "connectionErrorMessage": "تعذر تحميل الرسائل. يرجى التحقق من اتصالك والمحاولة مرة أخرى.",
+    "messageFailed": "فشل إرسال الرسالة",
+    "messageFailedMessage": "لم يتمكن MindMirror من الرد الآن. هل تريد المحاولة مرة أخرى؟",
+    "cancel": "إلغاء",
+    "retry": "إعادة المحاولة"
+  },
+  "journal": {
+    "headerTitle": "رحلتك",
+    "generating": "جارٍ التوليد...",
+    "generateSummary": "توليد ملخص اليوم",
+    "noSession": "لا توجد جلسة في هذا اليوم",
+    "connectionError": "خطأ في الاتصال",
+    "connectionErrorMessage": "تعذر تحميل إدخالات اليوميات. يرجى المحاولة مرة أخرى.",
+    "generationFailed": "فشل التوليد",
+    "noMessagesError": "لم يتم العثور على محادثة لهذا التاريخ. تحدث أولاً، ثم قم بتوليد الملخص.",
+    "generationError": "تعذر توليد إدخال اليوميات. يرجى المحاولة مرة أخرى."
+  },
+  "memories": {
+    "headerTitle": "ما أتذكره",
+    "headerSubtitle": "ملاحظات من جلساتك",
+    "emptyTitle": "لا توجد ذكريات بعد",
+    "emptySubtitle": "أثناء حديثنا، سأدوّن الأشياء التي تهمك.",
+    "deleteTitle": "حذف الذكرى",
+    "deleteMessage": "هل أنت متأكد أنك تريد إزالة هذه الذكرى؟",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "connectionError": "خطأ في الاتصال",
+    "connectionErrorMessage": "تعذر تحميل الذكريات. يرجى المحاولة مرة أخرى.",
+    "deleteError": "خطأ",
+    "deleteErrorMessage": "تعذر حذف الذكرى. يرجى المحاولة مرة أخرى."
+  },
+  "tabs": {
+    "chat": "محادثة",
+    "memories": "ذكريات",
+    "journal": "رحلة"
+  },
+  "errors": {
+    "networkError": "خطأ في الشبكة — يرجى التحقق من اتصالك.",
+    "sessionExpired": "انتهت صلاحية الجلسة",
+    "sessionExpiredMessage": "يرجى تسجيل الدخول مرة أخرى."
+  },
+  "settings": {
+    "language": "اللغة",
+    "selectLanguage": "اختر اللغة",
+    "restartRequired": "إعادة التشغيل مطلوبة",
+    "restartMessage": "يحتاج التطبيق إلى إعادة التشغيل لتطبيق اتجاه النص الجديد. يرجى إغلاق التطبيق وإعادة فتحه.",
+    "ok": "حسناً"
+  }
+}

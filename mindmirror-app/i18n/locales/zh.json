@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "您的AI心理咨询师",
+    "devLoginFailed": "开发者登录失败",
+    "devLoginError": "无法使用测试账户登录。",
+    "signInFailed": "登录失败",
+    "appleSignInError": "Apple登录尚未配置。请暂时使用下方的「跳过登录」。",
+    "appleSignInIOS": "Apple登录仅在iOS上可用",
+    "skipLogin": "跳过登录（开发模式）"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "欢迎来到MindMirror",
+    "welcomeSubtitle": "无论何时，我都在这里等你倾诉。",
+    "suggestion1": "你好吗？",
+    "suggestion2": "我想倾诉一下",
+    "suggestion3": "帮我反思一下",
+    "inputPlaceholder": "你在想什么...",
+    "connectionError": "连接错误",
+    "connectionErrorMessage": "无法加载消息。请检查您的网络连接后重试。",
+    "messageFailed": "消息发送失败",
+    "messageFailedMessage": "MindMirror暂时无法回复。您想重试吗？",
+    "cancel": "取消",
+    "retry": "重试"
+  },
+  "journal": {
+    "headerTitle": "您的旅程",
+    "generating": "生成中...",
+    "generateSummary": "生成今日总结",
+    "noSession": "当天没有会话",
+    "connectionError": "连接错误",
+    "connectionErrorMessage": "无法加载日记条目。请重试。",
+    "generationFailed": "生成失败",
+    "noMessagesError": "未找到该日期的对话。请先进行一次聊天，然后再生成总结。",
+    "generationError": "无法生成日记条目。请重试。"
+  },
+  "memories": {
+    "headerTitle": "我记住的事",
+    "headerSubtitle": "来自您会话的笔记",
+    "emptyTitle": "暂无记忆",
+    "emptySubtitle": "在我们交谈的过程中，我会记录对您重要的事情。",
+    "deleteTitle": "删除记忆",
+    "deleteMessage": "您确定要删除这条记忆吗？",
+    "cancel": "取消",
+    "delete": "删除",
+    "connectionError": "连接错误",
+    "connectionErrorMessage": "无法加载记忆。请重试。",
+    "deleteError": "错误",
+    "deleteErrorMessage": "无法删除记忆。请重试。"
+  },
+  "tabs": {
+    "chat": "聊天",
+    "memories": "记忆",
+    "journal": "旅程"
+  },
+  "errors": {
+    "networkError": "网络错误——请检查您的网络连接。",
+    "sessionExpired": "会话已过期",
+    "sessionExpiredMessage": "请重新登录。"
+  },
+  "settings": {
+    "language": "语言",
+    "selectLanguage": "选择语言",
+    "restartRequired": "需要重启",
+    "restartMessage": "应用需要重启以应用新的文本方向。请关闭并重新打开应用。",
+    "ok": "确定"
+  }
+}

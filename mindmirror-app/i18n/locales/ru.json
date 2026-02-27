@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "Ваш ИИ-психолог",
+    "devLoginFailed": "Ошибка входа в режиме разработки",
+    "devLoginError": "Не удалось войти с тестовой учётной записью.",
+    "signInFailed": "Ошибка входа",
+    "appleSignInError": "Вход через Apple ещё не настроен. Пока используйте «Пропустить вход» ниже.",
+    "appleSignInIOS": "Вход через Apple доступен на iOS",
+    "skipLogin": "Пропустить вход (Разработка)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "Добро пожаловать в MindMirror",
+    "welcomeSubtitle": "Я здесь, когда вы будете готовы поговорить.",
+    "suggestion1": "Как дела?",
+    "suggestion2": "Мне нужно выговориться",
+    "suggestion3": "Помоги мне осмыслить",
+    "inputPlaceholder": "О чём вы думаете...",
+    "connectionError": "Ошибка соединения",
+    "connectionErrorMessage": "Не удалось загрузить сообщения. Проверьте подключение и попробуйте снова.",
+    "messageFailed": "Сообщение не отправлено",
+    "messageFailedMessage": "MindMirror не смог ответить прямо сейчас. Хотите попробовать снова?",
+    "cancel": "Отмена",
+    "retry": "Повторить"
+  },
+  "journal": {
+    "headerTitle": "Ваш путь",
+    "generating": "Генерация...",
+    "generateSummary": "Сгенерировать итоги дня",
+    "noSession": "В этот день сессий не было",
+    "connectionError": "Ошибка соединения",
+    "connectionErrorMessage": "Не удалось загрузить записи дневника. Попробуйте снова.",
+    "generationFailed": "Ошибка генерации",
+    "noMessagesError": "Разговор за эту дату не найден. Сначала пообщайтесь, а затем сгенерируйте итоги.",
+    "generationError": "Не удалось сгенерировать запись в дневнике. Попробуйте снова."
+  },
+  "memories": {
+    "headerTitle": "Что я помню",
+    "headerSubtitle": "Заметки из ваших сессий",
+    "emptyTitle": "Воспоминаний пока нет",
+    "emptySubtitle": "По мере нашего общения я буду отмечать то, что важно для вас.",
+    "deleteTitle": "Удалить воспоминание",
+    "deleteMessage": "Вы уверены, что хотите удалить это воспоминание?",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "connectionError": "Ошибка соединения",
+    "connectionErrorMessage": "Не удалось загрузить воспоминания. Попробуйте снова.",
+    "deleteError": "Ошибка",
+    "deleteErrorMessage": "Не удалось удалить воспоминание. Попробуйте снова."
+  },
+  "tabs": {
+    "chat": "Чат",
+    "memories": "Воспоминания",
+    "journal": "Путь"
+  },
+  "errors": {
+    "networkError": "Ошибка сети — проверьте подключение.",
+    "sessionExpired": "Сессия истекла",
+    "sessionExpiredMessage": "Пожалуйста, войдите снова."
+  },
+  "settings": {
+    "language": "Язык",
+    "selectLanguage": "Выберите язык",
+    "restartRequired": "Требуется перезапуск",
+    "restartMessage": "Для применения нового направления текста необходимо перезапустить приложение. Закройте и откройте приложение заново.",
+    "ok": "ОК"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "login": {
+    "subtitle": "당신의 AI 심리상담사",
+    "devLoginFailed": "개발자 로그인 실패",
+    "devLoginError": "테스트 계정으로 로그인할 수 없습니다.",
+    "signInFailed": "로그인 실패",
+    "appleSignInError": "Apple 로그인이 아직 설정되지 않았습니다. 지금은 아래의 \"로그인 건너뛰기\"를 사용하세요.",
+    "appleSignInIOS": "Apple 로그인은 iOS에서 사용 가능합니다",
+    "skipLogin": "로그인 건너뛰기 (개발용)"
+  },
+  "chat": {
+    "headerTitle": "MindMirror",
+    "welcomeTitle": "MindMirror에 오신 것을 환영합니다",
+    "welcomeSubtitle": "이야기할 준비가 되셨을 때 언제든지 여기 있겠습니다.",
+    "suggestion1": "기분이 어떠세요?",
+    "suggestion2": "속마음을 털어놓고 싶어요",
+    "suggestion3": "자기 성찰을 도와주세요",
+    "inputPlaceholder": "무슨 생각을 하고 계신가요...",
+    "connectionError": "연결 오류",
+    "connectionErrorMessage": "메시지를 불러올 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.",
+    "messageFailed": "메시지 전송 실패",
+    "messageFailedMessage": "MindMirror가 지금 응답할 수 없습니다. 다시 시도하시겠습니까?",
+    "cancel": "취소",
+    "retry": "다시 시도"
+  },
+  "journal": {
+    "headerTitle": "나의 여정",
+    "generating": "생성 중...",
+    "generateSummary": "오늘의 요약 생성하기",
+    "noSession": "이 날에는 세션이 없습니다",
+    "connectionError": "연결 오류",
+    "connectionErrorMessage": "일지 항목을 불러올 수 없습니다. 다시 시도해 주세요.",
+    "generationFailed": "생성 실패",
+    "noMessagesError": "이 날짜에 대화 내용이 없습니다. 먼저 대화를 나눈 후 요약을 생성해 주세요.",
+    "generationError": "일지 항목을 생성할 수 없습니다. 다시 시도해 주세요."
+  },
+  "memories": {
+    "headerTitle": "내가 기억하는 것들",
+    "headerSubtitle": "상담에서 남긴 메모",
+    "emptyTitle": "아직 기억이 없습니다",
+    "emptySubtitle": "대화를 나누면서 당신에게 중요한 것들을 기록하겠습니다.",
+    "deleteTitle": "기억 삭제",
+    "deleteMessage": "이 기억을 삭제하시겠습니까?",
+    "cancel": "취소",
+    "delete": "삭제",
+    "connectionError": "연결 오류",
+    "connectionErrorMessage": "기억을 불러올 수 없습니다. 다시 시도해 주세요.",
+    "deleteError": "오류",
+    "deleteErrorMessage": "기억을 삭제할 수 없습니다. 다시 시도해 주세요."
+  },
+  "tabs": {
+    "chat": "채팅",
+    "memories": "기억",
+    "journal": "여정"
+  },
+  "errors": {
+    "networkError": "네트워크 오류 — 연결 상태를 확인해 주세요.",
+    "sessionExpired": "세션 만료",
+    "sessionExpiredMessage": "다시 로그인해 주세요."
+  },
+  "settings": {
+    "language": "언어",
+    "selectLanguage": "언어 선택",
+    "restartRequired": "재시작 필요",
+    "restartMessage": "새로운 텍스트 방향을 적용하려면 앱을 재시작해야 합니다. 앱을 닫고 다시 열어주세요.",
+    "ok": "확인"
+  }
+}
