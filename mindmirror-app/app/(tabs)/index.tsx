@@ -36,7 +36,7 @@ import { api } from '../../services/api';
 
 import { StarField } from '../../components/atoms/StarField';
 import { ObservationLine } from '../../components/atoms/ObservationLine';
-import { WaveformCurve } from '../../components/atoms/WaveformCurve';
+import { VoiceBars } from '../../components/atoms/VoiceBars';
 import { ThinkingPill } from '../../components/atoms/ThinkingPill';
 
 const { height: H } = Dimensions.get('window');
@@ -102,7 +102,7 @@ export default function NowScreen() {
     setAppState(s);
   }, []);
 
-  const [amplitudes, setAmplitudes] = useState<number[]>(new Array(24).fill(0));
+  const [amplitudes, setAmplitudes] = useState<number[]>(new Array(32).fill(0));
   const [currentResponse, setCurrentResponse] = useState('');
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [visibleWordCount, setVisibleWordCount] = useState(0);
@@ -353,7 +353,7 @@ export default function NowScreen() {
     if (errorTimer.current) { clearTimeout(errorTimer.current); errorTimer.current = null; }
     setErrorMsg(null);
     setStateSync('recording');
-    setAmplitudes(new Array(24).fill(0));
+    setAmplitudes(new Array(32).fill(0));
     speakVisible.value = withTiming(0, { duration: 200 });
     glowScale.value = withSpring(1.4, SPRINGS.bouncy);
     waveY.value = H / 2;
@@ -678,6 +678,7 @@ export default function NowScreen() {
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: 32,
+              paddingTop: insets.top + 56,
               paddingBottom: 100,
             }}
           >
@@ -719,6 +720,7 @@ export default function NowScreen() {
             hideGhost();
             console.log('[VOICE] screen tapped — appState:', appStateRef.current);
             if (appStateRef.current === 'thinking') return;
+            if (appStateRef.current === 'idle') openInput();
             if (appStateRef.current === 'responding') handleScreenTap();
           }}
         >
@@ -857,7 +859,7 @@ export default function NowScreen() {
             waveContainerStyle,
           ]}
         >
-          <WaveformCurve amplitudes={amplitudes} visible={appState === 'recording'} />
+          <VoiceBars amplitudes={amplitudes} visible={appState === 'recording'} />
         </Animated.View>
 
         {/* Mic button */}

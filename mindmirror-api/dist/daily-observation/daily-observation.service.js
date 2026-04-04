@@ -29,6 +29,9 @@ let DailyObservationService = DailyObservationService_1 = class DailyObservation
         const today = new Date().toISOString().split('T')[0];
         return this.supabaseService.getDailyObservation(userId, today);
     }
+    async getLatest(userId) {
+        return this.supabaseService.getMostRecentObservation(userId);
+    }
     async generate(userId) {
         const today = new Date().toISOString().split('T')[0];
         const existing = await this.supabaseService.getDailyObservation(userId, today);
@@ -38,19 +41,34 @@ let DailyObservationService = DailyObservationService_1 = class DailyObservation
         const memories = allMemories.slice(0, 20);
         if (memories.length === 0)
             return null;
+        const isNewUser = memories.length < 3;
         const memoriesList = memories
             .map((m, i) => `${i + 1}. ${m.content}`)
             .join('\n');
-        const userMessage = `What this person has chosen to remember:\n\n${memoriesList}`;
-        try {
-            const sentence = await this.claudeService.chat(OBSERVATION_PROMPT, [], userMessage);
-            const trimmed = sentence.trim();
-            return this.supabaseService.upsertDailyObservation(userId, today, trimmed);
+        const userMessage = isNewUser
+            ? `What this person has chosen to remember:\n\n${memoriesList}\n\nNote: this person is new. These are their onboarding responses only, not accumulated memories. Generate an observation that is personal but appropriately shallow — do not imply patterns or history that don't exist yet.`
+            : `What this person has chosen to remember:\n\n${memoriesList}`;
+        const delays = [1000, 2000, 4000];
+        let lastError;
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+            if (attempt > 0) {
+                await this.sleep(delays[attempt - 1]);
+            }
+            try {
+                const sentence = await this.claudeService.chat(OBSERVATION_PROMPT, [], userMessage);
+                const trimmed = sentence.trim();
+                return this.supabaseService.upsertDailyObservation(userId, today, trimmed);
+            }
+            catch (err) {
+                lastError = err;
+                this.logger.warn(`Observation attempt ${attempt + 1} failed: ${err?.message}`);
+            }
         }
-        catch (err) {
-            this.logger.error(`Observation generation failed: ${err?.message}`);
-            return null;
-        }
+        this.logger.error(`All 3 observation retries failed. Falling back to last known. Error: ${lastError?.message}`);
+        return this.supabaseService.getMostRecentObservation(userId);
+    }
+    sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
     }
 };
 exports.DailyObservationService = DailyObservationService;

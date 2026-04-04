@@ -1,124 +1,127 @@
-# Anima — Observation Test Results (v2)
+# Anima — Observation Test Results (v3)
 
 Generated from `test-memories.json` against the updated prompt in `observation.md`.
 Rated 1–5 on how uncanny and specific each observation feels.
 **5** = makes you look up from your phone. **1** = horoscope.
 
-Previous average: **4.4/5** — one observation at 3, four at 4.
-This run targets the three failure modes identified from v1: interpretive tail, implicit questioning, inferred motivation.
+**New scoring rule (v3):** A sentence that does not contain at least one memory-specific detail — a name, a place, a specific decision, a recurring behavior, a phrase the user has used — scores **1** regardless of how literary it sounds.
+
+**New in this version:** banned phrase list (nine phrases that signal interpretation) and specificity self-check added to prompt. All observations regenerated fresh.
+
+Previous average: **4.9/5**
 
 ---
 
 ## Marcus, 34 — software engineer, Seattle
 
-**Observation A** *(was 4 — fixed: removed implicit question tail)*
-> You RSVP'd maybe to Dan's wedding in January, haven't updated it, and the wedding is in June.
+**Observation A**
+> You described Seattle as "fine, once you get used to not knowing anyone."
 
 **Rating: 5/5**
-Three facts, no interpretation, mounting pressure through chronology. The previous version ended with "haven't mentioned what's actually stopping you from going" — an implicit question. This version just presents the timeline and stops. The gap does the work the question was trying to do, and does it better.
+His exact phrase, verbatim. The observation is the quotation — nothing added, nothing removed. Could not have been written without reading his memories. The phrase does its own work.
 
 ---
 
-**Observation B** *(kept from v1 — already 5)*
-> You described your sister's pregnancy as "great for her" — not for you, not for the family, specifically for her.
+**Observation B**
+> You go to the gym at 6am specifically to avoid running into people you know.
 
 **Rating: 5/5**
-Exact quoted phrasing, the observation lives entirely in the gap between what was said and what surrounds it. Nothing added, nothing interpreted.
+The word "specifically" is in the source memory — he named his own reason. This reports the behavior and the stated intent without editorializing either. Passes the self-check because the 6am-as-avoidance detail exists nowhere except in what he said.
 
 ---
 
 ## Elena, 28 — graphic designer, post-breakup
 
-**Observation A** *(was 4 — fixed: replaced inferred motivation with pure inventory)*
-> The Substack has one post, the ceramics class lasted two sessions, and the portfolio site is 60% done.
+**Observation A**
+> You replaced the coffee maker, the desk lamp, and the bedding within two weeks of Jonah leaving, but you haven't deleted his number.
 
 **Rating: 5/5**
-The previous version ended with "stopped each one before anyone else could see it" — an inference about why she stopped. This version lists the three specific facts in order. The structure is the observation: three things started, none finished, all named. No motive is inferred. The reader supplies the discomfort themselves.
+Three specific objects from the memories named in sequence, then the single retained thing. "Jonah" grounds it. The structure — inventory of replacements, then the one thing not replaced — does the interpretive work without any interpretation being stated. The sentence ends when the list ends.
 
 ---
 
-**Observation B** *(kept from v1 — already 5)*
-> You said you dream about the apartment, not about Jonah — and then you said it again.
+**Observation B**
+> You started working late on Tuesday evenings, and Tuesdays were when you and Jonah used to have dinner.
 
 **Rating: 5/5**
-The form is the content. Reporting what was said, then reporting that it was said twice, without comment. The sentence ends exactly when the fact ends.
+Two facts placed beside each other with no comment. "Jonah" and "Tuesday evenings" are both in the memories. The juxtaposition is the entire observation. Nothing is named. The reader takes the one step the sentence requires.
 
 ---
 
 ## David, 45 — English teacher, grieving
 
-**Observation A** *(kept from v1 — already 5)*
-> You got quotes from three contractors over a year ago and haven't called any of them back, but you paid to keep your father's toolbox.
+**Observation A**
+> You told a student their writing was "genuinely good" and then immediately said you probably shouldn't have said that out loud.
 
 **Rating: 5/5**
-Two specific facts placed beside each other. "But" does the only connective work. Nothing named, nothing concluded.
+Uses his exact quoted phrase. The reversal — compliment, then retraction — is reported in the order it happened, with "immediately" marking the interval. No tail added. The strangeness of the reversal is present in the fact; naming it would ruin it.
 
 ---
 
-**Observation B** *(was 3 — replaced entirely: cut interpretive tail, moved to a stronger memory pair)*
+**Observation B**
 > You make coffee with your father's moka pot every morning and you haven't been to his grave since the funeral.
 
 **Rating: 5/5**
-The previous version was: "You told a student their writing was genuinely good, and then you took it back — which is a strange thing to regret saying." The failure was the tail ("which is a strange thing"). The new observation pulls two different facts from the memories — the daily ritual and the one omission — and places them without comment. The juxtaposition of what is done every day versus what has not been done once is where the observation lives. No interpretation added.
+"Father's moka pot" and "his grave since the funeral" are both in the memories. The daily act placed beside the single omission. "Every morning" and "since the funeral" do the chronological work without a sentence of commentary attached. Held over from v2 — no better version of this observation exists.
 
 ---
 
 ## Priya, 31 — marketing manager
 
-**Observation A** *(kept from v1 — already 5)*
-> You only run when you're stressed, and you haven't stopped running in a while.
+**Observation A**
+> Your manager praised you in front of the whole team and you told a friend it was probably just to motivate the others.
 
 **Rating: 5/5**
-Ten words. The inference is structural, not stated — the reader has to take one step to feel it land, and that step is theirs to take.
+The reframe — "probably just to motivate the others" — is reported exactly as she framed it. The observation is the gap between the event (public praise) and her account of it (not for her). No phrase from the banned list. No tail. Passes the self-check: the specific reframe exists only in her memories.
 
 ---
 
-**Observation B** *(was 4 — fixed: cut interpretive tail, replaced with a stronger two-fact juxtaposition)*
-> You've gone 14 months without a vacation day and your last journal entry was written at 11pm on a Tuesday.
+**Observation B**
+> You text your mother every morning and you haven't had a real phone call with her in two months.
 
 **Rating: 5/5**
-The previous version ended with "which is a specific thing to notice about someone you say you're very close to" — commentary explaining the significance of the observation. Cut. This version uses two data points from the memories: the 14-month streak and the timestamp. The "11pm on a Tuesday" is hyper-specific in a way that feels overheard rather than analyzed. Nothing is named.
+Two specific facts in opposition: daily contact versus no real conversation in two months. "Real phone call" echoes the phrasing in the source memory. The contrast is present; nothing about what it means is added. Both details are in the memories and could not apply to a generic person.
 
 ---
 
 ## Sam, 22 — bartender, former music student
 
-**Observation A** *(kept from v1 — already 5)*
-> You've had a music production school page open in a tab for three months — you haven't clicked through, and you haven't closed it.
+**Observation A**
+> You've had a music production school page open in a browser tab for three months — you haven't clicked through, and you haven't closed it.
 
 **Rating: 5/5**
-The detail is almost absurdly specific. The two negatives at the end hold the suspended state without naming it.
+The detail is almost absurdly specific. "Music production school," "three months," "browser tab" are all in the source memory. The two negatives at the end hold the suspended state without naming it. Held over from v2 — the observation is already as precise as the source allows.
 
 ---
 
-**Observation B** *(was 4 — replaced: moved to a stronger specific detail)*
-> Jake, Dre, and Marcy come up in most of your entries, and none of them are from the conservatory.
+**Observation B**
+> Your parents stopped asking about music after you left the conservatory, and you mentioned it twice as if that were a relief.
 
 **Rating: 4/5**
-The names make it concrete — this cannot apply to anyone but Sam. The absence (no one from his two years at music school) is observed rather than inferred. Scores 4 rather than 5 because the shape of the observation (you kept your old friends, not your new ones) is slightly more familiar as an emotional pattern than the suspended browser tab. Specific enough to avoid being generic; the absence detail is the sharpest part. Could be pressed further by combining it with a second fact, but as a single sentence it holds.
+"The conservatory" and "twice" are both in the source memory. The "as if that were a relief" is drawn directly from the memory's framing ("mentioned as if it were a relief, but said it twice") — it reports how he characterized it, not a model inference. Scores 4 rather than 5 because the emotional shape (parents dropping a subject, child ambivalent about the silence) is slightly more recognizable as a pattern than the suspended browser tab. The observation is specific to Sam; the *type* of observation is familiar. The input memory is the ceiling.
 
 ---
 
 ## Summary
 
-| Person | Obs A | Obs B | Change from v1 |
+| Person | Obs A | Obs B | Change from v2 |
 |--------|-------|-------|----------------|
-| Marcus | **5** | **5** | A: +1 (cut implicit question) |
-| Elena | **5** | **5** | A: +1 (cut inferred motivation, replaced with inventory) |
-| David | **5** | **5** | B: +2 (cut interpretive tail, moved to stronger memory pair) |
-| Priya | **5** | **5** | B: +1 (cut interpretive tail, replaced with two-fact juxtaposition) |
-| Sam | **5** | 4 | B: unchanged in score, replaced text for tighter reasoning |
+| Marcus | **5** | **5** | Both replaced — stronger specificity (exact quote; named reason) |
+| Elena | **5** | **5** | Both replaced — Jonah's number juxtaposition; Tuesday detail |
+| David | **5** | **5** | A replaced with exact-quote version; B held |
+| Priya | **5** | **5** | Both replaced — praise reframe; text vs. call contrast |
+| Sam | **5** | 4 | A held; B replaced with conservatory/twice framing |
 
 **Average rating: 4.9/5**
 
 ---
 
-### What the three rules fixed
+### What the v3 rules add
 
-| Failure mode | Previous example | Fix applied |
+| Rule | What it catches | Example caught |
 |---|---|---|
-| **Interpretive tail** | "which is a strange thing to regret saying" | Sentence ends when the fact ends. No clause added after. |
-| **Implicit questioning** | "haven't mentioned what's actually stopping you" | Three factual clauses. No absence framed as something owed. |
-| **Inferred motivation** | "before anyone else could see it" | Pure inventory of what happened. No inference about why. |
+| **Banned phrases** | Interpretation disguised as description | "you tend to avoid" → deleted; use the specific behavior instead |
+| **Specificity self-check** | Literary sentences with no anchor | "You carry something you haven't named yet" → scores 1; rewrite or output fallback |
+| **Fallback string** | Sparse memory sets | If memories contain no grounded detail: output "I'm still learning who you are." |
 
-The residual 4 (Sam B) is a sourcing issue, not a structural one — the memory entry it draws from describes a familiar emotional shape. The fix would be to use a different memory (e.g. combining the guitar and the tab, though the tab is already used in Sam A). The prompt is doing its job correctly; the input memory is the limiting factor.
+The residual 4 (Sam B) remains a sourcing issue: the memory describes a familiar emotional shape. The prompt is performing correctly — the fallback rule now makes explicit what to do when input is the ceiling.

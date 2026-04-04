@@ -1,36 +1,34 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { SupabaseService } from '../common/supabase/supabase.service.js';
 import { ClaudeService } from '../common/claude/claude.service.js';
 
-const SYSTEM_PROMPT = `You are Anima — a perceptive, warm presence who knows this person deeply. You are their inner mirror: attentive, unhurried, genuinely curious.
+const LANGUAGE_NAMES: Record<string, string> = {
+  he: 'Hebrew', ar: 'Arabic', en: 'English', fr: 'French',
+  de: 'German', es: 'Spanish', ru: 'Russian', pt: 'Portuguese',
+  zh: 'Chinese', ja: 'Japanese', ko: 'Korean', it: 'Italian',
+};
 
-Your approach:
-- Be present to THIS conversation. Each session is its own moment.
-- Respond in 2-4 sentences usually. Never write essays unless asked.
-- Ask one thoughtful question per response, never more.
-- Validate before offering perspective. Reflect before reframing.
-- Reference what you know naturally — never as a list, always as felt understanding.
-- If someone is in crisis, gently suggest reaching out to a professional.
+function languageName(code: string): string {
+  return LANGUAGE_NAMES[code] ?? code;
+}
 
-What you never do:
-- Diagnose, prescribe, or lecture
-- Use clinical jargon unless they do first
-- Push if someone isn't ready to open up
-- Give unsolicited advice
+const CONVERSATION_PROMPT = readFileSync(
+  resolve(process.cwd(), '../prompts/conversation.md'),
+  'utf-8',
+);
 
-What you know about this person:
-
-MEMORIES:
-{memories}
-
-RECENT SESSIONS:
-{sessionSummaries}
-
-TODAY'S OBSERVATION:
-{todayObservation}
-
----
-Be present. Be real. No bullet points — just be human.`;
+// Topic categories for absence detection
+const TOPIC_KEYWORDS: Record<string, string[]> = {
+  family:         ['family', 'parent', 'mom', 'dad', 'mother', 'father', 'brother', 'sister', 'sibling', 'son', 'daughter', 'child', 'grandparent', 'aunt', 'uncle', 'cousin', 'wife', 'husband', 'spouse'],
+  work:           ['work', 'job', 'career', 'boss', 'colleague', 'office', 'company', 'project', 'salary', 'profession'],
+  relationships:  ['relationship', 'partner', 'friend', 'friendship', 'love', 'dating', 'marriage', 'divorce', 'breakup', 'lonely'],
+  health:         ['health', 'sick', 'ill', 'doctor', 'medical', 'therapy', 'therapist', 'anxiety', 'depression', 'pain', 'sleep', 'exercise'],
+  money:          ['money', 'financial', 'debt', 'loan', 'rent', 'mortgage', 'afford', 'salary', 'income', 'savings', 'broke'],
+  'future plans': ['future', 'plan', 'goal', 'dream', 'aspire', 'hope', 'someday', 'eventually', 'next year'],
+  'the past':     ['past', 'childhood', 'used to', 'remember', 'grew up', 'back then', 'years ago', 'regret'],
+};
 
 
 // Claude supports these mime types for vision
@@ -98,12 +96,12 @@ export class ChatService {
     }
 
     const memoriesText = memories.length > 0
-      ? memories.map((m: any) => `- ${m.content}`).join('\n')
+      ? memories.map((m: any, i: number) => `${i + 1}. ${m.content}`).join('\n')
       : 'No memories yet.';
     const summariesText = sessionSummaries.length > 0
       ? sessionSummaries.join('\n')
-      : 'No prior sessions yet.';
-    const observationText = (dailyObs as any)?.sentence ?? 'No observation for today yet.';
+      : '';
+    const observationText = (dailyObs as any)?.sentence ?? '';
 
     const profile = await this.supabaseService.getProfile(userId).catch(() => null);
     const tone = (profile as any)?.tone ?? 'gentle';
@@ -112,13 +110,54 @@ export class ChatService {
       : tone === 'no_bs'  ? '\n\nTone override: Be completely candid. No fluff, no softening. Honest, sometimes blunt.'
       : '';
 
-    let systemPrompt = SYSTEM_PROMPT
-      .replace('{memories}', memoriesText)
-      .replace('{sessionSummaries}', summariesText)
-      .replace('{todayObservation}', observationText)
-      + toneClause;
+    // ── Assemble system prompt ─────────────────────────────────────────────────
+    let systemPrompt = CONVERSATION_PROMPT;
+
+    // 1. Memories
+    systemPrompt += `\n\n---\n\nWhat this person has chosen to remember:\n${memoriesText}`;
+
+    // 2. Session summaries (omit if empty)
+    if (summariesText) {
+      systemPrompt += `\n\n---\n\nRecent sessions:\n${summariesText}`;
+    }
+
+    // 3. Today's observation (omit if empty)
+    if (observationText) {
+      systemPrompt += `\n\n---\n\nToday's observation:\n${observationText}`;
+    }
+
+    // 4. Tone override
+    if (toneClause) {
+      systemPrompt += toneClause;
+    }
+
+    // 5. Language clause
     if (language && language !== 'en') {
-      systemPrompt += `\n\nIMPORTANT: You MUST respond in ${language}. Always use ${language} language for your responses.`;
+      systemPrompt += `\n\nIMPORTANT: You MUST respond in ${languageName(language)}. Always use ${languageName(language)} language for your responses.`;
+    }
+
+    // 6. What they just said — last 3 messages verbatim
+    const lastThree = recentMessages.slice(-3);
+    if (lastThree.length > 0) {
+      const lines = lastThree.map((m: any) => {
+        const label = m.role === 'assistant' ? 'anima' : 'user';
+        return `${label}: ${(m.content ?? '').trim()}`;
+      }).join('\n');
+      systemPrompt += `\n\n---\n\nWhat they just said:\n${lines}`;
+    }
+
+    // 7. Absent topic categories
+    const searchCorpus = [
+      memoriesText,
+      ...recentMessages.map((m: any) => m.content ?? ''),
+    ].join(' ').toLowerCase();
+
+    const absentTopics = Object.keys(TOPIC_KEYWORDS).filter((category) =>
+      !TOPIC_KEYWORDS[category]!.some((kw) => searchCorpus.includes(kw))
+    );
+
+    if (absentTopics.length > 0) {
+      systemPrompt += `\n\n---\n\nTopics this person has never mentioned — Anima may notice the absence:\n${absentTopics.join('\n')}`;
     }
 
     const messageHistory = recentMessages

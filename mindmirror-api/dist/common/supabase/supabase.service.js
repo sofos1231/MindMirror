@@ -745,6 +745,21 @@ let SupabaseService = SupabaseService_1 = class SupabaseService {
         }
         return data;
     }
+    async getMostRecentObservation(userId) {
+        const { data, error } = await this.client
+            .from('daily_observation')
+            .select('*')
+            .eq('user_id', userId)
+            .order('date', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        if (error) {
+            if (this.isMissingTable(error))
+                return null;
+            throw error;
+        }
+        return data;
+    }
     async getLatestPortrait(userId) {
         const { data, error } = await this.client
             .from('portraits')
@@ -772,6 +787,19 @@ let SupabaseService = SupabaseService_1 = class SupabaseService {
             throw error;
         }
         return data;
+    }
+    async getAllPortraits(userId) {
+        const { data, error } = await this.client
+            .from('portraits')
+            .select('*')
+            .eq('user_id', userId)
+            .order('week_start', { ascending: false });
+        if (error) {
+            if (this.isMissingTable(error))
+                return [];
+            throw error;
+        }
+        return data ?? [];
     }
     async getChapters(userId) {
         const { data, error } = await this.client
@@ -850,6 +878,22 @@ let SupabaseService = SupabaseService_1 = class SupabaseService {
         }
         return users;
     }
+    async getActiveUserIds(days) {
+        const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+        const { data, error } = await this.client
+            .from('messages')
+            .select('user_id')
+            .gte('created_at', cutoff)
+            .eq('role', 'user');
+        if (error) {
+            this.logger.warn(`getActiveUserIds failed: ${error.message}`);
+            return [];
+        }
+        const seen = new Set();
+        for (const row of data ?? [])
+            seen.add(row.user_id);
+        return Array.from(seen);
+    }
     async softDeleteMessageRange(userId, days) {
         const cutoff = new Date(Date.now() - days * 86400000).toISOString();
         const { error } = await this.client
@@ -879,6 +923,10 @@ let SupabaseService = SupabaseService_1 = class SupabaseService {
             this.client.from('daily_sentences').delete().eq('user_id', userId),
             this.client.from('insights').delete().eq('user_id', userId),
             this.client.from('weekly_letters').delete().eq('user_id', userId),
+            this.client.from('daily_observation').delete().eq('user_id', userId),
+            this.client.from('portraits').delete().eq('user_id', userId),
+            this.client.from('chapters').delete().eq('user_id', userId),
+            this.client.from('audit_history').delete().eq('user_id', userId),
         ]);
     }
     async getJournalEntries(userId, month) {

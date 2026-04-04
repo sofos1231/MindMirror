@@ -28,6 +28,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { usePreferencesStore } from '../../stores/preferencesStore';
 import { useObservationStore } from '../../stores/observationStore';
 import { useBiometricStore } from '../../stores/biometricStore';
+import { useLanguageStore } from '../../stores/languageStore';
 import { api } from '../../services/api';
 
 type Tone = 'gentle' | 'direct' | 'no_bs';
@@ -108,6 +109,43 @@ function ToneSelector({ value, onChange }: ToneSelectorProps) {
   );
 }
 
+// ─── Language selector ────────────────────────────────────────────────────────
+const LANGUAGES = [
+  { value: 'en', label: 'english' },
+  { value: 'he', label: 'עברית' },
+];
+
+interface LanguageSelectorProps {
+  value: string;
+  onChange: (lang: string) => void;
+}
+
+function LanguageSelector({ value, onChange }: LanguageSelectorProps) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {LANGUAGES.map((l) => (
+        <Pressable
+          key={l.value}
+          onPress={() => onChange(l.value)}
+          style={[
+            styles.toneChip,
+            value === l.value && styles.toneChipActive,
+          ]}
+        >
+          <Text
+            style={[
+              styles.toneChipText,
+              value === l.value && { color: COLORS.primary },
+            ]}
+          >
+            {l.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 // ─── Hold-to-confirm button ───────────────────────────────────────────────────
 interface HoldButtonProps {
   label: string;
@@ -159,6 +197,7 @@ export default function SettingsScreen() {
   const { tone, loadTone, setTone } = usePreferencesStore();
   const streakDays = useObservationStore((s) => s.streakDays);
   const { enabled: biometricEnabled, setEnabled: setBiometricEnabled } = useBiometricStore();
+  const { language, setLanguage } = useLanguageStore();
 
   const [forgetExpanded, setForgetExpanded] = useState(false);
   const [forgetDays, setForgetDays] = useState<7 | 30 | 90>(7);
@@ -177,6 +216,15 @@ export default function SettingsScreen() {
       }
     }
     await setBiometricEnabled(val);
+  };
+
+  const handleLanguageChange = async (lang: string) => {
+    if (lang === language) return;
+    await setLanguage(lang);
+    Alert.alert(
+      'restart required',
+      'language changes take full effect after restarting the app.',
+    );
   };
 
   const handleExport = async () => {
@@ -253,6 +301,13 @@ export default function SettingsScreen() {
         <Row
           label="voice tone"
           right={<ToneSelector value={tone} onChange={setTone} />}
+        />
+        <Hairline />
+
+        {/* Language */}
+        <Row
+          label="language"
+          right={<LanguageSelector value={language} onChange={handleLanguageChange} />}
         />
         <Hairline />
 

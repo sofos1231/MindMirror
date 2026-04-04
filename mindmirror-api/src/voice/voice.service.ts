@@ -4,6 +4,16 @@ import { SupabaseService } from '../common/supabase/supabase.service.js';
 import { ClaudeService } from '../common/claude/claude.service.js';
 import { JournalService } from '../journal/journal.service.js';
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  he: 'Hebrew', ar: 'Arabic', en: 'English', fr: 'French',
+  de: 'German', es: 'Spanish', ru: 'Russian', pt: 'Portuguese',
+  zh: 'Chinese', ja: 'Japanese', ko: 'Korean', it: 'Italian',
+};
+
+function languageName(code: string): string {
+  return LANGUAGE_NAMES[code] ?? code;
+}
+
 const VOICE_SYSTEM_PROMPT = `You are Anima, a warm, empathetic AI companion. You provide a safe, non-judgmental space for people to explore their thoughts and feelings through voice.
 
 Your Personality & Approach:
@@ -44,7 +54,7 @@ export class VoiceService {
     this.openaiApiKey = this.configService.get<string>('OPENAI_API_KEY');
   }
 
-  async transcribeAudio(audioBase64: string, mimeType = 'audio/m4a'): Promise<string> {
+  async transcribeAudio(audioBase64: string, mimeType = 'audio/m4a', language?: string): Promise<string> {
     if (!this.openaiApiKey) {
       throw new Error('Voice transcription is not configured (OPENAI_API_KEY missing)');
     }
@@ -55,6 +65,7 @@ export class VoiceService {
     const blob = new Blob([buffer], { type: mimeType });
     formData.append('file', blob, `audio.${ext}`);
     formData.append('model', 'whisper-1');
+    if (language) formData.append('language', language);
 
     this.logger.log(`Calling Whisper API for ${ext} audio (${buffer.length} bytes)`);
 
@@ -83,7 +94,7 @@ export class VoiceService {
     language?: string,
   ) {
     // 1. Transcribe
-    const transcript = await this.transcribeAudio(audioBase64, mimeType);
+    const transcript = await this.transcribeAudio(audioBase64, mimeType, language);
 
     if (!transcript || transcript.trim().length === 0) {
       throw new Error('Could not transcribe audio. Please try again.');
@@ -113,7 +124,7 @@ export class VoiceService {
         : '';
     let systemPrompt = VOICE_SYSTEM_PROMPT.replace('{memories}', memoriesText) + toneClause;
     if (language && language !== 'en') {
-      systemPrompt += `\n\nIMPORTANT: You MUST respond in ${language}.`;
+      systemPrompt += `\n\nIMPORTANT: You MUST respond in ${languageName(language)}. Always use ${languageName(language)} for your responses.`;
     }
 
     // 6. Format message history for Claude

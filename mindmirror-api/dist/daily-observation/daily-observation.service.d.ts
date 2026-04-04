@@ -6,5 +6,7 @@ export declare class DailyObservationService {
     private readonly logger;
     constructor(supabaseService: SupabaseService, claudeService: ClaudeService);
     getToday(userId: string): Promise<any>;
+    getLatest(userId: string): Promise<any>;
     generate(userId: string): Promise<any>;
+    private sleep;
 }

@@ -237,27 +237,30 @@ function CustomTabBar({
         overflow: 'hidden',
       }}
     >
-      {state.routes.map((route, index) => {
-        const isActive = state.index === index;
-        return (
-          <TabButton
-            key={route.key}
-            name={route.name as TabName}
-            isActive={isActive}
-            onPress={() => {
-              const event = navigation.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
-              if (!isActive && !event.defaultPrevented) {
-                navigation.navigate(route.name);
-                onSwitch();
-              }
-            }}
-          />
-        );
-      })}
+      {state.routes
+        .map((route, index) => ({ route, index }))
+        .filter(({ route }) => ['past', 'index', 'you'].includes(route.name))
+        .map(({ route, index }) => {
+          const isActive = state.index === index;
+          return (
+            <TabButton
+              key={route.key}
+              name={route.name as TabName}
+              isActive={isActive}
+              onPress={() => {
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!isActive && !event.defaultPrevented) {
+                  navigation.navigate(route.name);
+                  onSwitch();
+                }
+              }}
+            />
+          );
+        })}
     </View>
   );
 }

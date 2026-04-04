@@ -50,6 +50,7 @@ class ErrorBoundary extends React.Component<
 // ─── Root Layout ──────────────────────────────────────────────────────────────
 export default function RootLayout() {
   const loadSession = useAuthStore((s) => s.loadSession);
+  const sessionDead = useAuthStore((s) => s.sessionDead);
   const { load: loadBiometric, lock, enabled: biometricEnabled } = useBiometricStore();
   const { requestPermission, readTodayEvents, scheduleEveningNotification, setPendingContext } = useCalendarStore();
   const loadObservation = useObservationStore((s) => s.loadToday);
@@ -68,6 +69,14 @@ export default function RootLayout() {
       }
     });
   }, []);
+
+  // ── Session dead: force sign-out and redirect to login ────────────────────
+  useEffect(() => {
+    if (!sessionDead) return;
+    supabase.auth.signOut().finally(() => {
+      router.replace('/login');
+    });
+  }, [sessionDead]);
 
   // ── Observation: load today's sentence ────────────────────────────────────
   useEffect(() => {

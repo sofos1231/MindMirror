@@ -68,8 +68,10 @@ export declare class SupabaseService implements OnModuleInit {
     getEligibleShadowTopic(userId: string): Promise<any | null>;
     getDailyObservation(userId: string, date: string): Promise<any | null>;
     upsertDailyObservation(userId: string, date: string, sentence: string): Promise<any>;
+    getMostRecentObservation(userId: string): Promise<any | null>;
     getLatestPortrait(userId: string): Promise<any | null>;
     upsertPortrait(userId: string, weekStart: string, portrait: string): Promise<any>;
+    getAllPortraits(userId: string): Promise<any[]>;
     getChapters(userId: string): Promise<any[]>;
     replaceChapters(userId: string, chapters: Array<{
         title: string;
@@ -81,6 +83,7 @@ export declare class SupabaseService implements OnModuleInit {
     getActiveUsersThisWeek(): Promise<Array<{
         id: string;
     }>>;
+    getActiveUserIds(days: number): Promise<string[]>;
     softDeleteMessageRange(userId: string, days: number): Promise<void>;
     exportAllData(userId: string): Promise<Record<string, any[]>>;
     hardDeleteAll(userId: string): Promise<void>;

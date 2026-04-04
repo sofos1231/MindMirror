@@ -10,13 +10,14 @@ exports.DailyObservationModule = void 0;
 const common_1 = require("@nestjs/common");
 const daily_observation_controller_js_1 = require("./daily-observation.controller.js");
 const daily_observation_service_js_1 = require("./daily-observation.service.js");
+const observation_scheduler_service_js_1 = require("./observation-scheduler.service.js");
 let DailyObservationModule = class DailyObservationModule {
 };
 exports.DailyObservationModule = DailyObservationModule;
 exports.DailyObservationModule = DailyObservationModule = __decorate([
     (0, common_1.Module)({
         controllers: [daily_observation_controller_js_1.DailyObservationController],
-        providers: [daily_observation_service_js_1.DailyObservationService],
+        providers: [daily_observation_service_js_1.DailyObservationService, observation_scheduler_service_js_1.ObservationSchedulerService],
     })
 ], DailyObservationModule);
 //# sourceMappingURL=daily-observation.module.js.map

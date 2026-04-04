@@ -22,6 +22,9 @@ let PortraitController = class PortraitController {
     constructor(service) {
         this.service = service;
     }
+    getAll(userId) {
+        return this.service.getAll(userId);
+    }
     getLatest(userId) {
         return this.service.getLatest(userId);
     }
@@ -30,6 +33,13 @@ let PortraitController = class PortraitController {
     }
 };
 exports.PortraitController = PortraitController;
+__decorate([
+    (0, common_1.Get)('history'),
+    __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], PortraitController.prototype, "getAll", null);
 __decorate([
     (0, common_1.Get)('latest'),
     __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),

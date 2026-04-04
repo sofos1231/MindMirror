@@ -13,9 +13,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ClaudeService = void 0;
+const fs_1 = require("fs");
+const path_1 = require("path");
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const sdk_1 = __importDefault(require("@anthropic-ai/sdk"));
+const PORTRAIT_PROMPT = (0, fs_1.readFileSync)((0, path_1.resolve)(process.cwd(), '../prompts/portrait.md'), 'utf-8');
+const CHAPTERS_PROMPT = (0, fs_1.readFileSync)((0, path_1.resolve)(process.cwd(), '../prompts/chapters.md'), 'utf-8');
 let ClaudeService = class ClaudeService {
     configService;
     client;
@@ -683,64 +687,28 @@ Return ONLY valid JSON. No explanation.
     }
     async generatePortrait(messages, memories) {
         const convo = messages.slice(-50).map((m) => `${m.role}: ${m.content}`).join('\n');
-        const prompt = `Write a 3-4 sentence psychological portrait of this person as seen by their AI companion Anima. Third person. Intimate, specific, honest. This is how Anima sees them right now — not a summary, but a portrait. Like a paragraph from a novel about them.
-
-Recent conversations:
-${convo || 'No recent conversations.'}
-
-What is known about this person:
-${memories || 'Nothing remembered yet.'}
-
-Rules:
-- Third person ("She...", "He...", "They...")
-- Specific — reference actual themes, patterns, words from their conversations
-- Not clinical. Not therapeutic. Like a close friend who notices deeply.
-- 3-4 sentences. Each sentence a complete thought.
-- Present tense.
-- Example: "She plans everything and trusts almost nothing. The future is a spreadsheet and the present is something she's always almost in. She knows this about herself, which is why she keeps asking the same question in different clothes."
-
-Respond ONLY in valid JSON:
-{"portrait": "Your portrait here."}`;
+        const userMessage = `Recent conversations:\n${convo || 'No recent conversations.'}\n\nWhat is known about this person:\n${memories || 'Nothing remembered yet.'}`;
         const response = await this.client.messages.create({
             model: this.model,
             max_tokens: 512,
-            messages: [{ role: 'user', content: prompt }],
+            system: PORTRAIT_PROMPT,
+            messages: [{ role: 'user', content: userMessage }],
         });
         const block = response.content[0];
         if (block && block.type === 'text') {
-            return this.parseJsonResponse(block.text);
+            return { portrait: block.text.trim() };
         }
         return { portrait: '' };
     }
     async generateChapters(messages, memories, journalSummaries) {
         const convo = messages.slice(-100).map((m) => `${m.role}: ${m.content}`).join('\n');
         const journals = journalSummaries.slice(-30).join('\n');
-        const prompt = `Identify the distinct life chapters this person has been through based on their conversations, memories, and journal entries. Name each chapter like a book chapter — evocative, specific, true.
-
-Conversations:
-${convo || 'None.'}
-
-Memories:
-${memories || 'None.'}
-
-Journal summaries:
-${journals || 'None.'}
-
-Rules:
-- 1-4 chapters total
-- Titles: short (3-6 words), poetic, specific to THIS person (e.g., "The Year of Almost", "Building Something Quietly")
-- Summary: 1-2 sentences — what defined this phase
-- Mark the most recent chapter as current (is_current: true), all others false
-- If there's only one phase visible, return one chapter
-- Do NOT invent things not evidenced by the data
-
-Respond ONLY in valid JSON:
-{"chapters": [{"title": "...", "summary": "...", "is_current": false}, {"title": "...", "summary": "...", "is_current": true}]}
-If not enough data: {"chapters": []}`;
+        const userMessage = `Conversations:\n${convo || 'None.'}\n\nMemories:\n${memories || 'None.'}\n\nJournal summaries:\n${journals || 'None.'}`;
         const response = await this.client.messages.create({
             model: this.model,
             max_tokens: 768,
-            messages: [{ role: 'user', content: prompt }],
+            system: CHAPTERS_PROMPT,
+            messages: [{ role: 'user', content: userMessage }],
         });
         const block = response.content[0];
         if (block && block.type === 'text') {

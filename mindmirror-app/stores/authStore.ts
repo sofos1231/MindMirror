@@ -123,6 +123,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
               token: session.access_token,
               isAuthenticated: true,
             });
+          } else {
+            throw new Error('Email confirmation required — check your inbox or disable email confirmation in Supabase dashboard');
           }
           return;
         }
@@ -142,6 +144,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           token: session.access_token,
           isAuthenticated: true,
         });
+      } else {
+        throw new Error('Email confirmation required — check your inbox or disable email confirmation in Supabase dashboard');
       }
     } catch (error: any) {
       console.error('Email Sign-In error:', error);

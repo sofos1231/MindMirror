@@ -10,6 +10,6 @@ export declare class VoiceService {
     private readonly logger;
     private readonly openaiApiKey;
     constructor(configService: ConfigService, supabaseService: SupabaseService, claudeService: ClaudeService, journalService: JournalService);
-    transcribeAudio(audioBase64: string, mimeType?: string): Promise<string>;
+    transcribeAudio(audioBase64: string, mimeType?: string, language?: string): Promise<string>;
     processSession(userId: string, audioBase64: string, mimeType: string, language?: string): Promise<any>;
 }

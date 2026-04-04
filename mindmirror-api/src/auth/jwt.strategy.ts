@@ -15,14 +15,20 @@ interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(configService: ConfigService) {
     const supabaseUrl = configService.getOrThrow<string>('SUPABASE_URL');
+    const jwksUri = `${supabaseUrl}/auth/v1/.well-known/jwks.json`;
+    console.log('[JwtStrategy] JWKS URI:', jwksUri);
 
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
       secretOrKeyProvider: passportJwtSecret({
-        jwksUri: `${supabaseUrl}/auth/v1/.well-known/jwks.json`,
+        jwksUri,
         cache: true,
         rateLimit: true,
+        handleSigningKeyError: (err, cb) => {
+          console.error('[JwtStrategy] signing key error:', err?.message);
+          cb(err);
+        },
       }),
       algorithms: ['ES256'],
     });

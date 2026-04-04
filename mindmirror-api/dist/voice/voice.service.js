@@ -16,6 +16,14 @@ const config_1 = require("@nestjs/config");
 const supabase_service_js_1 = require("../common/supabase/supabase.service.js");
 const claude_service_js_1 = require("../common/claude/claude.service.js");
 const journal_service_js_1 = require("../journal/journal.service.js");
+const LANGUAGE_NAMES = {
+    he: 'Hebrew', ar: 'Arabic', en: 'English', fr: 'French',
+    de: 'German', es: 'Spanish', ru: 'Russian', pt: 'Portuguese',
+    zh: 'Chinese', ja: 'Japanese', ko: 'Korean', it: 'Italian',
+};
+function languageName(code) {
+    return LANGUAGE_NAMES[code] ?? code;
+}
 const VOICE_SYSTEM_PROMPT = `You are Anima, a warm, empathetic AI companion. You provide a safe, non-judgmental space for people to explore their thoughts and feelings through voice.
 
 Your Personality & Approach:
@@ -55,7 +63,7 @@ let VoiceService = VoiceService_1 = class VoiceService {
         this.journalService = journalService;
         this.openaiApiKey = this.configService.get('OPENAI_API_KEY');
     }
-    async transcribeAudio(audioBase64, mimeType = 'audio/m4a') {
+    async transcribeAudio(audioBase64, mimeType = 'audio/m4a', language) {
         if (!this.openaiApiKey) {
             throw new Error('Voice transcription is not configured (OPENAI_API_KEY missing)');
         }
@@ -65,6 +73,8 @@ let VoiceService = VoiceService_1 = class VoiceService {
         const blob = new Blob([buffer], { type: mimeType });
         formData.append('file', blob, `audio.${ext}`);
         formData.append('model', 'whisper-1');
+        if (language)
+            formData.append('language', language);
         this.logger.log(`Calling Whisper API for ${ext} audio (${buffer.length} bytes)`);
         const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
             method: 'POST',
@@ -81,7 +91,7 @@ let VoiceService = VoiceService_1 = class VoiceService {
         return data.text;
     }
     async processSession(userId, audioBase64, mimeType, language) {
-        const transcript = await this.transcribeAudio(audioBase64, mimeType);
+        const transcript = await this.transcribeAudio(audioBase64, mimeType, language);
         if (!transcript || transcript.trim().length === 0) {
             throw new Error('Could not transcribe audio. Please try again.');
         }
@@ -100,7 +110,7 @@ let VoiceService = VoiceService_1 = class VoiceService {
                 : '';
         let systemPrompt = VOICE_SYSTEM_PROMPT.replace('{memories}', memoriesText) + toneClause;
         if (language && language !== 'en') {
-            systemPrompt += `\n\nIMPORTANT: You MUST respond in ${language}.`;
+            systemPrompt += `\n\nIMPORTANT: You MUST respond in ${languageName(language)}. Always use ${languageName(language)} for your responses.`;
         }
         const messageHistory = recentMessages
             .slice(0, -1)

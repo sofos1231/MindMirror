@@ -25,6 +25,9 @@ let DailyObservationController = class DailyObservationController {
     getToday(userId) {
         return this.service.getToday(userId);
     }
+    getLatest(userId) {
+        return this.service.getLatest(userId);
+    }
     generate(userId) {
         return this.service.generate(userId);
     }
@@ -37,6 +40,13 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], DailyObservationController.prototype, "getToday", null);
+__decorate([
+    (0, common_1.Get)('latest'),
+    __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], DailyObservationController.prototype, "getLatest", null);
 __decorate([
     (0, common_1.Post)('generate'),
     __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),

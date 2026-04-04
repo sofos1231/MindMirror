@@ -18,13 +18,19 @@ const jwks_rsa_1 = require("jwks-rsa");
 let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(passport_jwt_1.Strategy) {
     constructor(configService) {
         const supabaseUrl = configService.getOrThrow('SUPABASE_URL');
+        const jwksUri = `${supabaseUrl}/auth/v1/.well-known/jwks.json`;
+        console.log('[JwtStrategy] JWKS URI:', jwksUri);
         super({
             jwtFromRequest: passport_jwt_1.ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
             secretOrKeyProvider: (0, jwks_rsa_1.passportJwtSecret)({
-                jwksUri: `${supabaseUrl}/auth/v1/.well-known/jwks.json`,
+                jwksUri,
                 cache: true,
                 rateLimit: true,
+                handleSigningKeyError: (err, cb) => {
+                    console.error('[JwtStrategy] signing key error:', err?.message);
+                    cb(err);
+                },
             }),
             algorithms: ['ES256'],
         });

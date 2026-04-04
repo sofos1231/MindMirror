@@ -12,37 +12,28 @@ var ChatService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ChatService = void 0;
 const common_1 = require("@nestjs/common");
+const fs_1 = require("fs");
+const path_1 = require("path");
 const supabase_service_js_1 = require("../common/supabase/supabase.service.js");
 const claude_service_js_1 = require("../common/claude/claude.service.js");
-const SYSTEM_PROMPT = `You are Anima — a perceptive, warm presence who knows this person deeply. You are their inner mirror: attentive, unhurried, genuinely curious.
-
-Your approach:
-- Be present to THIS conversation. Each session is its own moment.
-- Respond in 2-4 sentences usually. Never write essays unless asked.
-- Ask one thoughtful question per response, never more.
-- Validate before offering perspective. Reflect before reframing.
-- Reference what you know naturally — never as a list, always as felt understanding.
-- If someone is in crisis, gently suggest reaching out to a professional.
-
-What you never do:
-- Diagnose, prescribe, or lecture
-- Use clinical jargon unless they do first
-- Push if someone isn't ready to open up
-- Give unsolicited advice
-
-What you know about this person:
-
-MEMORIES:
-{memories}
-
-RECENT SESSIONS:
-{sessionSummaries}
-
-TODAY'S OBSERVATION:
-{todayObservation}
-
----
-Be present. Be real. No bullet points — just be human.`;
+const LANGUAGE_NAMES = {
+    he: 'Hebrew', ar: 'Arabic', en: 'English', fr: 'French',
+    de: 'German', es: 'Spanish', ru: 'Russian', pt: 'Portuguese',
+    zh: 'Chinese', ja: 'Japanese', ko: 'Korean', it: 'Italian',
+};
+function languageName(code) {
+    return LANGUAGE_NAMES[code] ?? code;
+}
+const CONVERSATION_PROMPT = (0, fs_1.readFileSync)((0, path_1.resolve)(process.cwd(), '../prompts/conversation.md'), 'utf-8');
+const TOPIC_KEYWORDS = {
+    family: ['family', 'parent', 'mom', 'dad', 'mother', 'father', 'brother', 'sister', 'sibling', 'son', 'daughter', 'child', 'grandparent', 'aunt', 'uncle', 'cousin', 'wife', 'husband', 'spouse'],
+    work: ['work', 'job', 'career', 'boss', 'colleague', 'office', 'company', 'project', 'salary', 'profession'],
+    relationships: ['relationship', 'partner', 'friend', 'friendship', 'love', 'dating', 'marriage', 'divorce', 'breakup', 'lonely'],
+    health: ['health', 'sick', 'ill', 'doctor', 'medical', 'therapy', 'therapist', 'anxiety', 'depression', 'pain', 'sleep', 'exercise'],
+    money: ['money', 'financial', 'debt', 'loan', 'rent', 'mortgage', 'afford', 'salary', 'income', 'savings', 'broke'],
+    'future plans': ['future', 'plan', 'goal', 'dream', 'aspire', 'hope', 'someday', 'eventually', 'next year'],
+    'the past': ['past', 'childhood', 'used to', 'remember', 'grew up', 'back then', 'years ago', 'regret'],
+};
 const SUPPORTED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 function normalizeMimeType(mimeType) {
     const lower = mimeType.toLowerCase();
@@ -91,24 +82,46 @@ let ChatService = ChatService_1 = class ChatService {
             this.logger.warn(`Context fetch failed: ${err?.message}`);
         }
         const memoriesText = memories.length > 0
-            ? memories.map((m) => `- ${m.content}`).join('\n')
+            ? memories.map((m, i) => `${i + 1}. ${m.content}`).join('\n')
             : 'No memories yet.';
         const summariesText = sessionSummaries.length > 0
             ? sessionSummaries.join('\n')
-            : 'No prior sessions yet.';
-        const observationText = dailyObs?.sentence ?? 'No observation for today yet.';
+            : '';
+        const observationText = dailyObs?.sentence ?? '';
         const profile = await this.supabaseService.getProfile(userId).catch(() => null);
         const tone = profile?.tone ?? 'gentle';
         const toneClause = tone === 'direct' ? '\n\nTone override: Be direct and concise. Skip preamble. Say what you mean.'
             : tone === 'no_bs' ? '\n\nTone override: Be completely candid. No fluff, no softening. Honest, sometimes blunt.'
                 : '';
-        let systemPrompt = SYSTEM_PROMPT
-            .replace('{memories}', memoriesText)
-            .replace('{sessionSummaries}', summariesText)
-            .replace('{todayObservation}', observationText)
-            + toneClause;
+        let systemPrompt = CONVERSATION_PROMPT;
+        systemPrompt += `\n\n---\n\nWhat this person has chosen to remember:\n${memoriesText}`;
+        if (summariesText) {
+            systemPrompt += `\n\n---\n\nRecent sessions:\n${summariesText}`;
+        }
+        if (observationText) {
+            systemPrompt += `\n\n---\n\nToday's observation:\n${observationText}`;
+        }
+        if (toneClause) {
+            systemPrompt += toneClause;
+        }
         if (language && language !== 'en') {
-            systemPrompt += `\n\nIMPORTANT: You MUST respond in ${language}. Always use ${language} language for your responses.`;
+            systemPrompt += `\n\nIMPORTANT: You MUST respond in ${languageName(language)}. Always use ${languageName(language)} language for your responses.`;
+        }
+        const lastThree = recentMessages.slice(-3);
+        if (lastThree.length > 0) {
+            const lines = lastThree.map((m) => {
+                const label = m.role === 'assistant' ? 'anima' : 'user';
+                return `${label}: ${(m.content ?? '').trim()}`;
+            }).join('\n');
+            systemPrompt += `\n\n---\n\nWhat they just said:\n${lines}`;
+        }
+        const searchCorpus = [
+            memoriesText,
+            ...recentMessages.map((m) => m.content ?? ''),
+        ].join(' ').toLowerCase();
+        const absentTopics = Object.keys(TOPIC_KEYWORDS).filter((category) => !TOPIC_KEYWORDS[category].some((kw) => searchCorpus.includes(kw)));
+        if (absentTopics.length > 0) {
+            systemPrompt += `\n\n---\n\nTopics this person has never mentioned — Anima may notice the absence:\n${absentTopics.join('\n')}`;
         }
         const messageHistory = recentMessages
             .slice(0, -1)

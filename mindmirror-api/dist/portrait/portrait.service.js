@@ -33,6 +33,9 @@ let PortraitService = PortraitService_1 = class PortraitService {
     async getLatest(userId) {
         return this.supabaseService.getLatestPortrait(userId);
     }
+    async getAll(userId) {
+        return this.supabaseService.getAllPortraits(userId);
+    }
     async generate(userId) {
         const weekStart = getWeekStart();
         const existing = await this.supabaseService.getLatestPortrait(userId);
