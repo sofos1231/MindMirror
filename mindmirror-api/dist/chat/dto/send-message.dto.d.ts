@@ -1,4 +1,6 @@
 export declare class SendMessageDto {
-    content: string;
+    content?: string;
     language?: string;
+    imageBase64?: string;
+    imageMimeType?: string;
 }

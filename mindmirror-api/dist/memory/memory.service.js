@@ -28,6 +28,23 @@ let MemoryService = MemoryService_1 = class MemoryService {
     async deleteMemory(userId, id) {
         return this.supabaseService.deleteMemory(userId, id);
     }
+    async saveFromMessage(userId, messageId, content, type = 'permanent', excerpt) {
+        const memory = await this.supabaseService.createMemoryWithType(userId, content, type);
+        const isRealId = messageId && !messageId.startsWith('temp-');
+        if (isRealId) {
+            await this.supabaseService.updateMessageSaveStatus(messageId, type === 'ephemeral' ? 'none' : type);
+        }
+        if (excerpt && isRealId) {
+            await this.supabaseService.createMemoryEvidence(memory.id, messageId, excerpt);
+        }
+        return memory;
+    }
+    async getEvidence(memoryId) {
+        return this.supabaseService.getMemoryEvidence(memoryId);
+    }
+    async patchMemory(userId, id, patch) {
+        return this.supabaseService.patchMemory(userId, id, patch);
+    }
     async extractAndSaveMemories(userId, recentMessagesText, existingMemoriesText) {
         try {
             const result = await this.claudeService.extractMemories(recentMessagesText, existingMemoriesText);

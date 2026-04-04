@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ChatController } from './chat.controller.js';
 import { ChatService } from './chat.service.js';
-import { MemoryModule } from '../memory/memory.module.js';
+import { PlacesModule } from '../places/places.module.js';
 
 @Module({
-  imports: [MemoryModule],
+  imports: [PlacesModule],
   controllers: [ChatController],
   providers: [ChatService],
 })

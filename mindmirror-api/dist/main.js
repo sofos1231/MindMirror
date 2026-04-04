@@ -6,6 +6,8 @@ const app_module_js_1 = require("./app.module.js");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_js_1.AppModule);
     app.enableCors();
+    app.useBodyParser('json', { limit: '20mb' });
+    app.useBodyParser('urlencoded', { extended: true, limit: '20mb' });
     app.useGlobalPipes(new common_1.ValidationPipe({
         whitelist: true,
         transform: true,

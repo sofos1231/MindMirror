@@ -14,7 +14,20 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.mindmirror.app"
+      "bundleIdentifier": "com.mindmirror.app",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSAllowsArbitraryLoads": true
+        },
+        "NSMicrophoneUsageDescription": "Anima uses your microphone to let you speak your thoughts.",
+        "NSSpeechRecognitionUsageDescription": "Anima transcribes your voice to text.",
+        "NSCalendarsUsageDescription": "Anima reads your calendar to check in after busy days.",
+        "NSFaceIDUsageDescription": "Anima uses Face ID to protect your journal entries.",
+        "NSPhotoLibraryUsageDescription": "Anima picks one photo per week to reflect on.",
+        "NSLocationWhenInUseUsageDescription": "Anima detects if you're in a new city for a gentle check-in. No coordinates are ever stored.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -24,16 +37,57 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.mindmirror.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CALENDAR",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "./plugins/withLiquidGlass",
       "expo-router",
       "expo-apple-authentication",
+      "expo-local-authentication",
       "expo-secure-store",
-      "expo-localization"
-    ]
+      "expo-localization",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Anima uses your microphone to let you speak your thoughts."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#FF2D55",
+          "sounds": []
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Anima detects if you're in a new city for a gentle check-in. No coordinates are ever stored."
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "bebb97b2-fefc-4873-b90d-867b5b088e3f"
+      }
+    }
   }
 }

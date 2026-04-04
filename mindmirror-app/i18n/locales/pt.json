@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "Chat",
     "memories": "Memórias",
-    "journal": "Jornada"
+    "journal": "Jornada",
+    "gallery": "Galeria"
   },
   "errors": {
     "networkError": "Erro de rede — verifique sua conexão.",
@@ -64,5 +65,9 @@
     "restartRequired": "Reinício Necessário",
     "restartMessage": "O aplicativo precisa ser reiniciado para aplicar a nova direção do texto. Feche e reabra o aplicativo.",
     "ok": "OK"
+  },
+  "gallery": {
+    "headerTitle": "Galeria de fotos",
+    "noImages": "Nenhuma foto neste dia"
   }
 }

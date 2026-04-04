@@ -15,6 +15,9 @@ interface AuthState {
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  sessionDead: boolean;
+  setSessionDead: (dead: boolean) => void;
+  setDisplayName: (name: string) => void;
   signInWithApple: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -26,6 +29,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   isLoading: true,
   isAuthenticated: false,
+  sessionDead: false,
+  setSessionDead: (dead) => set({ sessionDead: dead }),
+  setDisplayName: (name) => set((state) => ({
+    user: state.user ? { ...state.user, displayName: name } : null,
+  })),
 
   signInWithApple: async () => {
     try {
@@ -155,12 +163,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   loadSession: async () => {
+    // Subscribe to auth state changes — this fires on load, sign-in, sign-out,
+    // and every silent token refresh (TOKEN_REFRESHED). Keeps store always current.
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        SecureStore.setItemAsync('auth-token', session.access_token).catch(() => {});
+        set({
+          user: {
+            id: session.user.id,
+            email: session.user.email ?? '',
+            displayName: session.user.user_metadata?.full_name ?? session.user.email ?? 'User',
+          },
+          token: session.access_token,
+          isAuthenticated: true,
+          isLoading: false,
+        });
+      } else {
+        set({ user: null, token: null, isAuthenticated: false, isLoading: false });
+      }
+    });
+
+    // Also do an immediate getSession so the store is populated before the
+    // first onAuthStateChange fires (which can be async)
     try {
       const { data: { session } } = await supabase.auth.getSession();
-
       if (session) {
         await SecureStore.setItemAsync('auth-token', session.access_token);
-
         set({
           user: {
             id: session.user.id,

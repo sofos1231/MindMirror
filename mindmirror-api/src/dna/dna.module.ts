@@ -1,0 +1,9 @@
+import { Module } from '@nestjs/common';
+import { DnaController } from './dna.controller.js';
+import { DnaService } from './dna.service.js';
+
+@Module({
+  controllers: [DnaController],
+  providers: [DnaService],
+})
+export class DnaModule {}

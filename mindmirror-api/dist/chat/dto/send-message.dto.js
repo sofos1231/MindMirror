@@ -14,11 +14,13 @@ const class_validator_1 = require("class-validator");
 class SendMessageDto {
     content;
     language;
+    imageBase64;
+    imageMimeType;
 }
 exports.SendMessageDto = SendMessageDto;
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], SendMessageDto.prototype, "content", void 0);
 __decorate([
@@ -26,4 +28,14 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], SendMessageDto.prototype, "language", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], SendMessageDto.prototype, "imageBase64", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], SendMessageDto.prototype, "imageMimeType", void 0);
 //# sourceMappingURL=send-message.dto.js.map

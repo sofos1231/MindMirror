@@ -25,6 +25,15 @@ let MemoryController = class MemoryController {
     async getMemories(userId) {
         return this.memoryService.getMemories(userId);
     }
+    async saveFromMessage(userId, body) {
+        return this.memoryService.saveFromMessage(userId, body.messageId, body.content, body.type, body.excerpt);
+    }
+    async getEvidence(id) {
+        return this.memoryService.getEvidence(id);
+    }
+    async patchMemory(userId, id, body) {
+        return this.memoryService.patchMemory(userId, id, body);
+    }
     async deleteMemory(userId, id) {
         return this.memoryService.deleteMemory(userId, id);
     }
@@ -37,6 +46,30 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], MemoryController.prototype, "getMemories", null);
+__decorate([
+    (0, common_1.Post)('save'),
+    __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
+], MemoryController.prototype, "saveFromMessage", null);
+__decorate([
+    (0, common_1.Get)(':id/evidence'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], MemoryController.prototype, "getEvidence", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),
+    __param(1, (0, common_1.Param)('id')),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, Object]),
+    __metadata("design:returntype", Promise)
+], MemoryController.prototype, "patchMemory", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     __param(0, (0, user_decorator_js_1.CurrentUser)('userId')),

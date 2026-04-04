@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "Chat",
     "memories": "Erinnerungen",
-    "journal": "Reise"
+    "journal": "Reise",
+    "gallery": "Galerie"
   },
   "errors": {
     "networkError": "Netzwerkfehler — bitte überprüfe deine Verbindung.",
@@ -64,5 +65,9 @@
     "restartRequired": "Neustart erforderlich",
     "restartMessage": "Die App muss neu gestartet werden, um die neue Textrichtung anzuwenden. Bitte schließe die App und öffne sie erneut.",
     "ok": "OK"
+  },
+  "gallery": {
+    "headerTitle": "Fotogalerie",
+    "noImages": "Keine Fotos an diesem Tag"
   }
 }

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx expo start --web --no-dev 2>&1 | head -50)",
+      "Bash(npx tsc --noEmit 2>&1 | head -60)",
+      "Bash(npx tsc --noEmit 2>&1)",
+      "Bash(cd /c/Users/Rom/MindMirror/mindmirror-api && node -e \"\nconst { createClient } = require\\('@supabase/supabase-js'\\);\nrequire\\('dotenv'\\).config\\(\\);\nconst supabase = createClient\\(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY\\);\nsupabase.from\\('return_hooks'\\).select\\('*'\\).limit\\(1\\).then\\(r => console.log\\('return_hooks:', JSON.stringify\\(r\\)\\)\\);\n\" 2>&1)"
+    ]
+  }
+}

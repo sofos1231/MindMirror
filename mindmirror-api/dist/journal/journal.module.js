@@ -17,6 +17,7 @@ exports.JournalModule = JournalModule = __decorate([
     (0, common_1.Module)({
         controllers: [journal_controller_js_1.JournalController],
         providers: [journal_service_js_1.JournalService],
+        exports: [journal_service_js_1.JournalService],
     })
 ], JournalModule);
 //# sourceMappingURL=journal.module.js.map

@@ -51,7 +51,12 @@
   "tabs": {
     "chat": "Chat",
     "memories": "Memories",
-    "journal": "Journey"
+    "journal": "Journey",
+    "gallery": "Gallery"
+  },
+  "gallery": {
+    "headerTitle": "Photo Gallery",
+    "noImages": "No photos on this day"
   },
   "errors": {
     "networkError": "Network error — please check your connection.",

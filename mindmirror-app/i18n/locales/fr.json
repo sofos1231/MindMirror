@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "Discussion",
     "memories": "Souvenirs",
-    "journal": "Parcours"
+    "journal": "Parcours",
+    "gallery": "Galerie"
   },
   "errors": {
     "networkError": "Erreur réseau — veuillez vérifier votre connexion.",
@@ -64,5 +65,9 @@
     "restartRequired": "Redémarrage requis",
     "restartMessage": "L'application doit redémarrer pour appliquer la nouvelle direction du texte. Veuillez fermer et rouvrir l'application.",
     "ok": "OK"
+  },
+  "gallery": {
+    "headerTitle": "Galerie de photos",
+    "noImages": "Aucune photo ce jour-là"
   }
 }

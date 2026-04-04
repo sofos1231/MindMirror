@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "채팅",
     "memories": "기억",
-    "journal": "여정"
+    "journal": "여정",
+    "gallery": "갤러리"
   },
   "errors": {
     "networkError": "네트워크 오류 — 연결 상태를 확인해 주세요.",
@@ -64,5 +65,9 @@
     "restartRequired": "재시작 필요",
     "restartMessage": "새로운 텍스트 방향을 적용하려면 앱을 재시작해야 합니다. 앱을 닫고 다시 열어주세요.",
     "ok": "확인"
+  },
+  "gallery": {
+    "headerTitle": "사진 갤러리",
+    "noImages": "이 날 사진이 없습니다"
   }
 }

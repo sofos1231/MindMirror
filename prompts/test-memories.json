@@ -1,0 +1,79 @@
+{
+  "people": [
+    {
+      "id": "marcus",
+      "bio": "34, software engineer, moved from Toronto to Seattle for a job 18 months ago",
+      "memories": [
+        "Moved to Seattle in August 2024 for a job at a mid-size startup — his choice, wanted a change",
+        "Last called his parents in November; they called first",
+        "Has a gym membership, goes at 6am specifically to avoid seeing people he knows",
+        "Turned down a team happy hour, told a coworker he 'prefers not having drama'",
+        "Bought a houseplant online, killed it within a month, didn't mention it to anyone",
+        "Mentioned his sister is pregnant — 'which is great for her'",
+        "Has been on the same book for three months, reads 20 minutes before bed",
+        "Described Seattle as 'fine, once you get used to not knowing anyone'",
+        "Has a standing 'maybe' on his college friend Dan's wedding invitation — wedding is in June"
+      ]
+    },
+    {
+      "id": "elena",
+      "bio": "28, graphic designer, ended a 4-year relationship in January, recently living alone for the first time",
+      "memories": [
+        "Broke up with Jonah in January — they had lived together, she kept the apartment",
+        "Started a Substack in February, wrote one post, hasn't opened it since",
+        "Signed up for a ceramics class in March, went twice, stopped going",
+        "Began rebuilding her freelance portfolio site — 'it's about 60% done'",
+        "Refers to the relationship as 'a chapter that ran too long'",
+        "Tells friends she is 'actually doing really well' each time they ask",
+        "Bought a new coffee maker, new desk lamp, and new bedding within two weeks of Jonah moving out",
+        "Has not deleted his number",
+        "Said she dreams about the apartment they shared — 'just the space, not him' — mentioned this twice in different conversations",
+        "Started working late on Tuesday evenings; Tuesdays were when they used to have dinner together"
+      ]
+    },
+    {
+      "id": "david",
+      "bio": "45, high school English teacher, coaches JV track, lost his father 18 months ago",
+      "memories": [
+        "Father died 18 months ago; David was executor of the estate, process took six months",
+        "Has been 'planning' a kitchen renovation for over a year — has quotes from three contractors, hasn't called any of them back",
+        "Bought his father's old toolbox from the estate rather than letting it go to auction",
+        "Has not visited his father's grave since the day of the funeral",
+        "Teaches 10th grade English; assigns the same three books his own teacher gave him in high school",
+        "Told a student their writing was 'genuinely good,' then immediately said he 'probably shouldn't have said that out loud'",
+        "Wife asked if he wanted to talk to someone; he said he'd 'look into it' in April — that was 11 months ago",
+        "Makes coffee every morning with his father's old moka pot",
+        "Coaches track Tuesdays and Thursdays, describes it as 'the part of the day that doesn't require anything from me'"
+      ]
+    },
+    {
+      "id": "priya",
+      "bio": "31, marketing manager, high-performing, perpetually tired, close to her family but keeps distance in practice",
+      "memories": [
+        "Texts her mother every morning; hasn't had a real phone call with her in two months",
+        "Journals only when she's upset — last entry was written at 11pm on a Tuesday",
+        "Has been meaning to 'start sleeping earlier' for six months; average bedtime is around 1:30am",
+        "Her manager praised her publicly in a team meeting; she told her friend it was 'probably just to motivate the others'",
+        "Said she loves her job but 'wouldn't mind if something came along'",
+        "Apologizes before making almost any request — 'sorry, could you just—'",
+        "Runs 5K every other day when she's stressed; stops completely when she isn't",
+        "Described her closest friend Maya as 'basically the same as me but more confident'",
+        "Has not taken a single vacation day in 14 months"
+      ]
+    },
+    {
+      "id": "sam",
+      "bio": "22, bartender, dropped out of a music conservatory two years ago, in a long holding pattern",
+      "memories": [
+        "Dropped out of a music conservatory after two years; now bartends at a cocktail bar downtown",
+        "Still has his guitar in the apartment — describes it as 'in the way'",
+        "When asked about plans, tells people he's 'figuring things out'",
+        "Mentions his high school friends Jake, Dre, and Marcy in most conversations",
+        "Tried to write songs twice since leaving school; gave up both times before finishing anything",
+        "His parents stopped asking about music after he left school — 'they just stopped bringing it up,' mentioned as if it were a relief, but said it twice",
+        "Describes bar work as 'not what I imagined but it's real'",
+        "Has had a music production school webpage open in a browser tab for three months — hasn't clicked through, hasn't closed it"
+      ]
+    }
+  ]
+}

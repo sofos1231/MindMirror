@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "Chat",
     "memories": "Ricordi",
-    "journal": "Percorso"
+    "journal": "Percorso",
+    "gallery": "Galleria"
   },
   "errors": {
     "networkError": "Errore di rete — controlla la tua connessione.",
@@ -64,5 +65,9 @@
     "restartRequired": "Riavvio necessario",
     "restartMessage": "L'app deve essere riavviata per applicare la nuova direzione del testo. Chiudi e riapri l'app.",
     "ok": "OK"
+  },
+  "gallery": {
+    "headerTitle": "Galleria fotografica",
+    "noImages": "Nessuna foto in questo giorno"
   }
 }

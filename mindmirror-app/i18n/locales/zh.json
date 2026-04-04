@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "聊天",
     "memories": "记忆",
-    "journal": "旅程"
+    "journal": "旅程",
+    "gallery": "相册"
   },
   "errors": {
     "networkError": "网络错误——请检查您的网络连接。",
@@ -64,5 +65,9 @@
     "restartRequired": "需要重启",
     "restartMessage": "应用需要重启以应用新的文本方向。请关闭并重新打开应用。",
     "ok": "确定"
+  },
+  "gallery": {
+    "headerTitle": "照片相册",
+    "noImages": "这天没有照片"
   }
 }

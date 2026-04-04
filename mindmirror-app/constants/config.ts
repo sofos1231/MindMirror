@@ -1,5 +1,7 @@
 export const API_URL =
-  process.env.EXPO_PUBLIC_API_URL || 'http://10.0.0.5:3000';
+  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
+
+console.log('[config] API_URL =', API_URL);
 
 export const SUPABASE_URL =
   process.env.EXPO_PUBLIC_SUPABASE_URL || '';

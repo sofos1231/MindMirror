@@ -19,6 +19,33 @@ export class MemoryService {
     return this.supabaseService.deleteMemory(userId, id);
   }
 
+  async saveFromMessage(
+    userId: string,
+    messageId: string | undefined,
+    content: string,
+    type: 'permanent' | 'seasonal' | 'ephemeral' = 'permanent',
+    excerpt?: string,
+  ) {
+    const memory = await this.supabaseService.createMemoryWithType(userId, content, type);
+    // Only update status and create evidence for real DB message IDs (not temp client IDs)
+    const isRealId = messageId && !messageId.startsWith('temp-');
+    if (isRealId) {
+      await this.supabaseService.updateMessageSaveStatus(messageId!, type === 'ephemeral' ? 'none' : type);
+    }
+    if (excerpt && isRealId) {
+      await this.supabaseService.createMemoryEvidence(memory.id, messageId!, excerpt);
+    }
+    return memory;
+  }
+
+  async getEvidence(memoryId: string) {
+    return this.supabaseService.getMemoryEvidence(memoryId);
+  }
+
+  async patchMemory(userId: string, id: string, patch: Partial<{ content: string; type: string; tags: string[] }>) {
+    return this.supabaseService.patchMemory(userId, id, patch);
+  }
+
   async extractAndSaveMemories(
     userId: string,
     recentMessagesText: string,

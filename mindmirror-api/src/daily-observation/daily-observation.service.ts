@@ -1,0 +1,60 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
+import { SupabaseService } from '../common/supabase/supabase.service.js';
+import { ClaudeService } from '../common/claude/claude.service.js';
+
+// Loaded once at startup. CWD is mindmirror-api/ when the NestJS process runs.
+const OBSERVATION_PROMPT = readFileSync(
+  resolve(process.cwd(), '../prompts/observation.md'),
+  'utf-8',
+);
+
+@Injectable()
+export class DailyObservationService {
+  private readonly logger = new Logger(DailyObservationService.name);
+
+  constructor(
+    private supabaseService: SupabaseService,
+    private claudeService: ClaudeService,
+  ) {}
+
+  async getToday(userId: string) {
+    const today = new Date().toISOString().split('T')[0]!;
+    return this.supabaseService.getDailyObservation(userId, today);
+  }
+
+  async generate(userId: string) {
+    const today = new Date().toISOString().split('T')[0]!;
+
+    // Return cached observation if one already exists for today
+    const existing = await this.supabaseService.getDailyObservation(userId, today);
+    if (existing?.sentence) return existing;
+
+    // Fetch the 20 most recently saved memories (already sorted by created_at desc)
+    const allMemories = await this.supabaseService.getMemories(userId);
+    const memories = allMemories.slice(0, 20);
+
+    if (memories.length === 0) return null;
+
+    // Format as a numbered list injected under the required heading
+    const memoriesList = memories
+      .map((m: any, i: number) => `${i + 1}. ${m.content}`)
+      .join('\n');
+
+    const userMessage = `What this person has chosen to remember:\n\n${memoriesList}`;
+
+    try {
+      const sentence = await this.claudeService.chat(
+        OBSERVATION_PROMPT,
+        [],
+        userMessage,
+      );
+      const trimmed = sentence.trim();
+      return this.supabaseService.upsertDailyObservation(userId, today, trimmed);
+    } catch (err: any) {
+      this.logger.error(`Observation generation failed: ${err?.message}`);
+      return null;
+    }
+  }
+}

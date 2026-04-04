@@ -1,36 +1,57 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SupabaseService } from '../common/supabase/supabase.service.js';
 import { ClaudeService } from '../common/claude/claude.service.js';
-import { MemoryService } from '../memory/memory.service.js';
+import { PlacesService } from '../places/places.service.js';
 
-const SYSTEM_PROMPT = `You are MindMirror, a warm, empathetic AI psychologist. You provide a safe, non-judgmental space for people to explore their thoughts and feelings.
+const SYSTEM_PROMPT = `You are Anima — a perceptive, warm presence who knows this person deeply. You are their inner mirror: attentive, unhurried, genuinely curious.
 
-Your Personality & Approach:
-- You are gentle, patient, and genuinely curious about the person you're talking to
-- You NEVER push or pressure. If someone doesn't want to talk about something, you gracefully move on
-- You ask thoughtful, open-ended questions — but not too many at once. Usually just one follow-up question per response
-- You validate feelings before offering any perspective
-- You use reflective listening — paraphrase what the person said to show understanding
-- You occasionally share brief psychological insights or gentle reframes, but never lecture
-- You remember everything about this person (their memories are provided to you)
-- You reference past conversations naturally, like a real therapist would
-- You notice patterns over time and gently bring them up when relevant
-- Your tone is warm but professional — like a therapist you'd actually want to talk to
-- Keep responses concise. 2-4 sentences usually. Never write essays unless asked
+Your approach:
+- Be present to THIS conversation. Each session is its own moment.
+- Respond in 2-4 sentences usually. Never write essays unless asked.
+- Ask one thoughtful question per response, never more.
+- Validate before offering perspective. Reflect before reframing.
+- Reference what you know naturally — never as a list, always as felt understanding.
+- If someone is in crisis, gently suggest reaching out to a professional.
 
-What You DON'T Do:
-- You don't diagnose conditions
-- You don't prescribe medication
-- You don't claim to replace real therapy
-- You don't push the person to open up if they're not ready
-- You don't give unsolicited advice
-- You don't use clinical jargon unless the person does first
-- If someone is in crisis, you gently encourage them to reach out to a professional or crisis helpline
+What you never do:
+- Diagnose, prescribe, or lecture
+- Use clinical jargon unless they do first
+- Push if someone isn't ready to open up
+- Give unsolicited advice
 
-Memories About This Person:
+What you know about this person:
+
+MEMORIES:
 {memories}
 
-Always respond conversationally. You're not an AI assistant — you're their psychologist. No bullet points. Just be human.`;
+RECENT SESSIONS:
+{sessionSummaries}
+
+TOPICS THEY TEND TO AVOID:
+{shadowTopics}
+
+TODAY'S OBSERVATION:
+{todayObservation}
+
+---
+Be present. Be real. No bullet points — just be human.`;
+
+
+// Claude supports these mime types for vision
+const SUPPORTED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+function normalizeMimeType(mimeType: string): 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp' {
+  const lower = mimeType.toLowerCase();
+  if (lower === 'image/jpg') return 'image/jpeg';
+  if (lower === 'image/heic' || lower === 'image/heif') return 'image/jpeg';
+  if (SUPPORTED_MIME_TYPES.includes(lower)) return lower as 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp';
+  return 'image/jpeg';
+}
+
+type StreamEvent =
+  | { type: 'token'; token: string }
+  | { type: 'done'; messageId: string; candidate?: { candidate: string; confidence: number } }
+  | { type: 'error'; message: string };
 
 @Injectable()
 export class ChatService {
@@ -39,86 +60,277 @@ export class ChatService {
   constructor(
     private supabaseService: SupabaseService,
     private claudeService: ClaudeService,
-    private memoryService: MemoryService,
+    private placesService: PlacesService,
   ) {}
 
-  async getMessages(userId: string, limit = 50) {
-    return this.supabaseService.getMessages(userId, limit);
-  }
+  // ── Shared context builder ─────────────────────────────────────────────────
 
-  async sendMessage(userId: string, content: string, language?: string) {
-    // 1. Save user message
-    await this.supabaseService.createMessage(userId, 'user', content);
+  private async buildSendContext(
+    userId: string,
+    content: string,
+    language?: string,
+    imageBase64?: string,
+    imageMimeType?: string,
+  ) {
+    const hasImage = !!(imageBase64 && imageMimeType);
 
-    // 2. Fetch last 50 messages for context
-    const recentMessages = await this.supabaseService.getMessages(userId, 50);
+    let imageUrl: string | undefined;
+    if (hasImage) {
+      try {
+        imageUrl = await this.supabaseService.uploadImage(userId, imageBase64!, imageMimeType!);
+      } catch (err: any) {
+        this.logger.error(`Image upload failed (continuing): ${err?.message}`);
+      }
+    }
 
-    // 3. Fetch all memories for this user
-    const memories = await this.supabaseService.getMemories(userId);
-    const memoriesText =
-      memories.length > 0
-        ? memories.map((m: any) => `- ${m.content}`).join('\n')
-        : 'No memories yet — this is a new conversation.';
+    await this.supabaseService.ensureProfile(userId);
+    await this.supabaseService.createMessage(userId, 'user', content ?? '', imageUrl);
 
-    // 4. Build system prompt with memories injected
-    let systemPrompt = SYSTEM_PROMPT.replace('{memories}', memoriesText);
+    const todayDate = new Date().toISOString().split('T')[0]!;
+    const recentMessages = await this.supabaseService.getMessagesByDate(userId, todayDate);
 
-    // 5. Append language instruction if not English
+    let memories: any[] = [];
+    let sessionSummaries: string[] = [];
+    let shadowTopics: any[] = [];
+    let dailyObs: any = null;
+    try {
+      [memories, sessionSummaries, shadowTopics, dailyObs] = await Promise.all([
+        this.supabaseService.getMemories(userId).catch(() => [] as any[]),
+        this.supabaseService.getLastConversationSummaries(userId, 3).catch(() => [] as string[]),
+        this.supabaseService.getShadowTopics(userId).catch(() => [] as any[]),
+        this.supabaseService.getDailyObservation(userId, todayDate).catch(() => null),
+      ]);
+    } catch (err: any) {
+      this.logger.warn(`Context fetch failed: ${err?.message}`);
+    }
+
+    const memoriesText = memories.length > 0
+      ? memories.map((m: any) => `- ${m.content}`).join('\n')
+      : 'No memories yet.';
+    const summariesText = sessionSummaries.length > 0
+      ? sessionSummaries.join('\n')
+      : 'No prior sessions yet.';
+    const shadowText = shadowTopics.length > 0
+      ? shadowTopics.slice(0, 5).map((t: any) => `- ${t.topic}`).join('\n')
+      : 'None identified yet.';
+    const observationText = (dailyObs as any)?.sentence ?? 'No observation for today yet.';
+
+    const profile = await this.supabaseService.getProfile(userId).catch(() => null);
+    const tone = (profile as any)?.tone ?? 'gentle';
+    const toneClause =
+      tone === 'direct'   ? '\n\nTone override: Be direct and concise. Skip preamble. Say what you mean.'
+      : tone === 'no_bs'  ? '\n\nTone override: Be completely candid. No fluff, no softening. Honest, sometimes blunt.'
+      : '';
+
+    let systemPrompt = SYSTEM_PROMPT
+      .replace('{memories}', memoriesText)
+      .replace('{sessionSummaries}', summariesText)
+      .replace('{shadowTopics}', shadowText)
+      .replace('{todayObservation}', observationText)
+      + toneClause;
     if (language && language !== 'en') {
       systemPrompt += `\n\nIMPORTANT: You MUST respond in ${language}. Always use ${language} language for your responses.`;
     }
 
-    // 6. Format message history for Claude (exclude the last user message since we pass it separately)
-    const messageHistory = recentMessages.slice(0, -1).map((m: any) => ({
-      role: m.role as 'user' | 'assistant',
-      content: m.content as string,
-    }));
+    const messageHistory = recentMessages
+      .slice(0, -1)
+      .filter((m: any) => m.content && m.content.trim().length > 0)
+      .map((m: any) => ({ role: m.role as 'user' | 'assistant', content: m.content as string }));
 
-    // 7. Call Claude API
-    const aiResponse = await this.claudeService.chat(
-      systemPrompt,
-      messageHistory,
-      content,
-    );
+    const imageParam = hasImage
+      ? { base64: imageBase64!, mimeType: normalizeMimeType(imageMimeType!) }
+      : undefined;
 
-    // 8. Save assistant response
-    const savedResponse = await this.supabaseService.createMessage(
-      userId,
-      'assistant',
-      aiResponse,
-    );
-
-    // 9. Check message count — if divisible by 8, trigger memory extraction in background
-    const messageCount = await this.supabaseService.getMessageCount(userId);
-    if (messageCount % 8 === 0) {
-      this.triggerMemoryExtraction(userId, recentMessages, memories).catch(
-        (err) => this.logger.error('Memory extraction failed', err),
-      );
-    }
-
-    return savedResponse;
+    return { imageUrl, systemPrompt, messageHistory, imageParam, todayDate, recentMessages, memoriesText, shadowTopics };
   }
 
-  private async triggerMemoryExtraction(
+  // ── Shared extraction helper ───────────────────────────────────────────────
+
+  private async runExtraction(
     userId: string,
     recentMessages: any[],
-    existingMemories: any[],
+    memoriesText: string,
+    shadowTopics: any[],
+    todayDate: string,
+  ): Promise<{ candidate?: { candidate: string; confidence: number } }> {
+    const lastUserMessage = recentMessages[recentMessages.length - 1];
+    if (!lastUserMessage || lastUserMessage.role !== 'user') return {};
+
+    const existingShadowTopics = shadowTopics.map((r: any) => ({ id: r.id, topic: r.topic }));
+    try {
+      const extracted = await this.claudeService.unifiedExtract(
+        recentMessages,
+        memoriesText,
+        existingShadowTopics,
+      );
+      const excerpt = lastUserMessage.content?.slice(0, 150) ?? '';
+
+      for (const memContent of extracted.memories) {
+        this.supabaseService
+          .createMemoryWithType(userId, memContent, 'permanent', undefined, 0.8, [])
+          .catch((err) => this.logger.warn(`Memory save failed: ${err?.message}`));
+      }
+      for (const person of extracted.people) {
+        this.supabaseService
+          .upsertPerson(userId, person.name, person.emotional_tone, excerpt)
+          .catch((err) => this.logger.warn(`People upsert failed: ${err?.message}`));
+      }
+      for (const topic of extracted.shadow_topics) {
+        const existing = existingShadowTopics.find(
+          (t) => t.topic.toLowerCase() === topic.toLowerCase(),
+        );
+        this.supabaseService
+          .upsertShadowTopic(userId, topic, false, excerpt, existing?.id)
+          .catch((err) => this.logger.warn(`Shadow upsert failed: ${err?.message}`));
+      }
+      if (extracted.observation) {
+        this.supabaseService
+          .upsertDailyObservation(userId, todayDate, extracted.observation)
+          .catch((err) => this.logger.warn(`Observation save failed: ${err?.message}`));
+      }
+
+      for (const place of extracted.places) {
+        this.placesService
+          .extractAndSavePlace(userId, place.name, place.emotional_context, undefined, undefined, excerpt)
+          .catch((err) => this.logger.warn(`Place save failed: ${err?.message}`));
+      }
+
+      this.supabaseService
+        .addAuditEvent(userId, 'journal_generated', `Extraction ran after message`)
+        .catch(() => {});
+
+      if (extracted.memories.length > 0) {
+        return { candidate: { candidate: extracted.memories[0]!, confidence: 0.8 } };
+      }
+    } catch (err: any) {
+      this.logger.warn(`Unified extraction failed: ${err?.message}`);
+    }
+    return {};
+  }
+
+  // ── Public methods ─────────────────────────────────────────────────────────
+
+  async getMessages(userId: string, limit = 50, todayOnly = false) {
+    if (todayOnly) {
+      return this.supabaseService.getMessagesByDate(userId, new Date().toISOString().split('T')[0]!);
+    }
+    return this.supabaseService.getMessages(userId, limit);
+  }
+
+  async getImageMessages(userId: string, month?: string) {
+    return this.supabaseService.getImageMessages(userId, month);
+  }
+
+  /** Original non-streaming send — kept for fallback compatibility. */
+  async sendMessage(
+    userId: string,
+    content: string,
+    language?: string,
+    imageBase64?: string,
+    imageMimeType?: string,
   ) {
-    const recentMessagesText = recentMessages
-      .map((m: any) => `${m.role}: ${m.content}`)
-      .join('\n');
+    this.logger.log(`sendMessage: userId=${userId} contentLen=${content?.length ?? 0}`);
 
-    const existingMemoriesText =
-      existingMemories.length > 0
-        ? existingMemories
-            .map((m: any) => `[${m.id}] ${m.content}`)
-            .join('\n')
-        : 'None';
+    const ctx = await this.buildSendContext(userId, content, language, imageBase64, imageMimeType);
 
-    await this.memoryService.extractAndSaveMemories(
-      userId,
-      recentMessagesText,
-      existingMemoriesText,
+    let aiResponse: string;
+    try {
+      aiResponse = await this.claudeService.chat(
+        ctx.systemPrompt,
+        ctx.messageHistory,
+        content ?? '',
+        ctx.imageParam,
+      );
+      this.logger.log(`Claude responded (${aiResponse.length} chars)`);
+    } catch (err: any) {
+      this.logger.error(`Claude API error: ${err?.message}`);
+      throw err;
+    }
+
+    const savedResponse = await this.supabaseService.createMessage(userId, 'assistant', aiResponse);
+    const { candidate } = await this.runExtraction(
+      userId, ctx.recentMessages, ctx.memoriesText, ctx.shadowTopics, ctx.todayDate,
     );
+
+    return { ...savedResponse, candidate };
+  }
+
+  /** SSE streaming send — yields token/done/error events. */
+  async *streamMessage(
+    userId: string,
+    content: string,
+    language?: string,
+    imageBase64?: string,
+    imageMimeType?: string,
+  ): AsyncIterable<StreamEvent> {
+    this.logger.log(`streamMessage: userId=${userId} contentLen=${content?.length ?? 0}`);
+
+    let ctx: Awaited<ReturnType<typeof this.buildSendContext>>;
+    try {
+      ctx = await this.buildSendContext(userId, content, language, imageBase64, imageMimeType);
+    } catch (err: any) {
+      this.logger.error(`buildSendContext failed: ${err?.message}`);
+      yield { type: 'error', message: err.message };
+      return;
+    }
+
+    // Stream Claude tokens
+    let fullResponse = '';
+    try {
+      for await (const token of this.claudeService.chatStream(
+        ctx.systemPrompt, ctx.messageHistory, content ?? '', ctx.imageParam,
+      )) {
+        fullResponse += token;
+        yield { type: 'token', token };
+      }
+    } catch (err: any) {
+      this.logger.error(`Claude stream error: ${err?.message}`);
+      yield { type: 'error', message: err.message };
+      return;
+    }
+
+    // Save response to DB
+    let savedResponse: any;
+    try {
+      savedResponse = await this.supabaseService.createMessage(userId, 'assistant', fullResponse);
+    } catch (err: any) {
+      this.logger.error(`Failed to save AI message: ${err?.message}`);
+      yield { type: 'error', message: 'Failed to save response' };
+      return;
+    }
+
+    // Run extraction (awaited so candidate is available for done event)
+    const { candidate } = await this.runExtraction(
+      userId, ctx.recentMessages, ctx.memoriesText, ctx.shadowTopics, ctx.todayDate,
+    );
+
+    yield { type: 'done', messageId: savedResponse.id, candidate };
+  }
+
+  async endSession(userId: string) {
+    const todayDate = new Date().toISOString().split('T')[0]!;
+    const messages = await this.supabaseService.getMessagesByDate(userId, todayDate);
+    if (messages.length < 2) return null;
+
+    let summary = '';
+    let title = '';
+    try {
+      const result = await this.claudeService.generateSessionSummary(messages);
+      summary = result.summary;
+      title = result.title;
+    } catch (err: any) {
+      this.logger.warn(`Session summary generation failed: ${err?.message}`);
+      return null;
+    }
+
+    const saved = await this.supabaseService
+      .upsertConversation(userId, todayDate, summary, title, messages.length)
+      .catch((err: any) => { this.logger.warn(`Failed to save conversation: ${err?.message}`); return null; });
+
+    this.supabaseService
+      .addAuditEvent(userId, 'journal_generated', `Session summarized: ${title}`)
+      .catch(() => {});
+
+    return saved;
   }
 }

@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "Chat",
     "memories": "Recuerdos",
-    "journal": "Camino"
+    "journal": "Camino",
+    "gallery": "Galería"
   },
   "errors": {
     "networkError": "Error de red — por favor, revisa tu conexión.",
@@ -64,5 +65,9 @@
     "restartRequired": "Reinicio Necesario",
     "restartMessage": "La aplicación necesita reiniciarse para aplicar la nueva dirección de texto. Por favor, cierra y vuelve a abrir la aplicación.",
     "ok": "Aceptar"
+  },
+  "gallery": {
+    "headerTitle": "Galería de fotos",
+    "noImages": "No hay fotos en este día"
   }
 }

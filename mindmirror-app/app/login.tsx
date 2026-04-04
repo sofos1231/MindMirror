@@ -1,25 +1,27 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Platform, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Platform,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useTranslation } from 'react-i18next';
-import ThemedText from '../components/ui/ThemedText';
-import LanguageSelector from '../components/settings/LanguageSelector';
-import { COLORS, SPACING } from '../constants/theme';
 import { useAuthStore } from '../stores/authStore';
+import { COLORS, FONTS } from '../constants/design';
 
-const DEV_EMAIL = 'test@mindmirror.com';
+const DEV_EMAIL    = 'test@mindmirror.com';
 const DEV_PASSWORD = 'testpass123';
 
 export default function LoginScreen() {
-  const { t } = useTranslation();
   const signInWithApple = useAuthStore((s) => s.signInWithApple);
   const signInWithEmail = useAuthStore((s) => s.signInWithEmail);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [devLoading, setDevLoading] = useState(false);
-  const [showLanguage, setShowLanguage] = useState(false);
 
   if (isAuthenticated) {
     return <Redirect href="/(tabs)" />;
@@ -30,7 +32,7 @@ export default function LoginScreen() {
     try {
       await signInWithEmail(DEV_EMAIL, DEV_PASSWORD);
     } catch (error: any) {
-      Alert.alert(t('login.devLoginFailed'), error.message ?? t('login.devLoginError'));
+      Alert.alert('Login failed', error.message ?? 'Unknown error');
     } finally {
       setDevLoading(false);
     }
@@ -38,87 +40,55 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Language globe icon */}
-      <TouchableOpacity
-        style={styles.globeButton}
-        onPress={() => setShowLanguage(true)}
-        hitSlop={12}
-      >
-        <Ionicons name="globe-outline" size={24} color={COLORS.textSecondary} />
-      </TouchableOpacity>
-
       <View style={styles.content}>
-        {/* Logo */}
-        <View style={styles.logo}>
-          <ThemedText
-            variant="title"
-            style={styles.logoText}
-          >
-            MM
-          </ThemedText>
+        {/* Mark */}
+        <View style={styles.mark}>
+          <Text style={styles.markText}>M</Text>
         </View>
 
         {/* Title */}
-        <ThemedText variant="title" style={styles.title}>
-          MindMirror
-        </ThemedText>
+        <Text style={styles.title}>MindMirror</Text>
+        <View style={styles.hairline} />
+        <Text style={styles.subtitle}>your private mirror</Text>
 
-        {/* Decorative divider */}
-        <View style={styles.divider} />
-
-        {/* Subtitle */}
-        <ThemedText variant="caption" style={styles.subtitle}>
-          {t('login.subtitle')}
-        </ThemedText>
-
-        {/* Sign In Button */}
-        <View style={styles.buttonContainer}>
+        {/* Auth */}
+        <View style={styles.buttons}>
           {Platform.OS === 'ios' ? (
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
               buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-              cornerRadius={16}
-              style={styles.appleButton}
+              cornerRadius={12}
+              style={styles.appleBtn}
               onPress={async () => {
                 try {
                   await signInWithApple();
-                } catch (error: any) {
-                  Alert.alert(t('login.signInFailed'), t('login.appleSignInError'));
+                } catch {
+                  Alert.alert('Sign in failed', 'Could not sign in with Apple.');
                 }
               }}
             />
           ) : (
-            <View style={styles.placeholderButton}>
-              <ThemedText variant="caption" style={styles.placeholderText}>
-                {t('login.appleSignInIOS')}
-              </ThemedText>
+            <View style={styles.placeholderBtn}>
+              <Text style={styles.placeholderText}>Sign in with Apple (iOS only)</Text>
             </View>
           )}
 
-          {/* Dev-only Skip Login */}
           {__DEV__ && (
             <TouchableOpacity
-              style={styles.devButton}
+              style={styles.devBtn}
               onPress={handleDevLogin}
               disabled={devLoading}
               activeOpacity={0.7}
             >
               {devLoading ? (
-                <ActivityIndicator size="small" color={COLORS.gold} />
+                <ActivityIndicator size="small" color={COLORS.primary} />
               ) : (
-                <ThemedText variant="caption" style={styles.devButtonText}>
-                  {t('login.skipLogin')}
-                </ThemedText>
+                <Text style={styles.devBtnText}>dev login</Text>
               )}
             </TouchableOpacity>
           )}
         </View>
       </View>
-
-      <LanguageSelector
-        visible={showLanguage}
-        onClose={() => setShowLanguage(false)}
-      />
     </SafeAreaView>
   );
 }
@@ -126,92 +96,85 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.bgPrimary,
-  },
-  globeButton: {
-    position: 'absolute',
-    top: 60,
-    right: SPACING.lg,
-    zIndex: 10,
+    backgroundColor: COLORS.void,
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: SPACING.xl,
-  },
-  logo: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: COLORS.goldSubtle,
-    borderWidth: 1.5,
-    borderColor: 'rgba(212, 175, 55, 0.35)',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: SPACING.xl,
+    paddingHorizontal: 32,
   },
-  logoText: {
-    color: COLORS.gold,
-    fontSize: 36,
-    fontWeight: '300',
-    letterSpacing: 4,
+  mark: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+  },
+  markText: {
+    fontFamily: FONTS.serif,
+    fontSize: 28,
+    color: COLORS.textMid,
+    letterSpacing: 2,
   },
   title: {
-    color: COLORS.gold,
-    fontSize: 36,
-    fontWeight: '300',
-    letterSpacing: 4,
-    marginBottom: SPACING.md,
+    fontFamily: FONTS.serif,
+    fontSize: 28,
+    color: COLORS.text,
+    letterSpacing: 3,
+    fontStyle: 'italic',
+    marginBottom: 12,
   },
-  divider: {
-    width: 60,
+  hairline: {
+    width: 32,
     height: 1,
-    backgroundColor: COLORS.gold,
-    opacity: 0.4,
-    marginBottom: SPACING.md,
+    backgroundColor: COLORS.border,
+    marginBottom: 12,
   },
   subtitle: {
-    color: COLORS.textSecondary,
-    fontSize: 14,
-    letterSpacing: 2,
-    marginBottom: 80,
+    fontSize: 13,
+    color: COLORS.textGhost,
+    letterSpacing: 1.5,
+    marginBottom: 72,
   },
-  buttonContainer: {
+  buttons: {
     width: '100%',
-    paddingHorizontal: SPACING.lg,
-    gap: SPACING.md,
+    gap: 12,
   },
-  appleButton: {
-    width: '100%',
-    height: 52,
-  },
-  placeholderButton: {
+  appleBtn: {
     width: '100%',
     height: 52,
-    borderRadius: 16,
+  },
+  placeholderBtn: {
+    width: '100%',
+    height: 52,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.borderLight,
-    justifyContent: 'center',
+    borderColor: COLORS.border,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   placeholderText: {
-    color: COLORS.textMuted,
+    color: COLORS.textGhost,
+    fontSize: 14,
   },
-  devButton: {
+  devBtn: {
     width: '100%',
-    height: 52,
-    borderRadius: 16,
+    height: 44,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.borderGoldSubtle,
+    borderColor: COLORS.border,
     borderStyle: 'dashed',
-    justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.goldSubtle,
+    justifyContent: 'center',
+    backgroundColor: COLORS.surface,
   },
-  devButtonText: {
-    color: COLORS.gold,
-    fontWeight: '500',
+  devBtnText: {
+    color: COLORS.textMid,
+    fontSize: 13,
     letterSpacing: 0.5,
   },
 });

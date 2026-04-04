@@ -51,7 +51,8 @@
   "tabs": {
     "chat": "チャット",
     "memories": "記憶",
-    "journal": "軌跡"
+    "journal": "軌跡",
+    "gallery": "ギャラリー"
   },
   "errors": {
     "networkError": "ネットワークエラー — 接続を確認してください。",
@@ -64,5 +65,9 @@
     "restartRequired": "再起動が必要です",
     "restartMessage": "新しいテキスト方向を適用するには、アプリを再起動する必要があります。アプリを閉じてから再度開いてください。",
     "ok": "OK"
+  },
+  "gallery": {
+    "headerTitle": "フォトギャラリー",
+    "noImages": "この日の写真はありません"
   }
 }
