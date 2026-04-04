@@ -224,16 +224,18 @@ export default function YouScreen() {
         <View style={{ paddingHorizontal: 24, marginBottom: 48 }}>
           {portrait ? (
             <>
-              <Text
-                style={{
-                  fontFamily: FONTS.serif,
-                  fontSize: 18,
-                  lineHeight: 18 * 1.9,
-                  color: 'rgba(255,255,255,0.80)',
-                }}
-              >
-                {portrait.portrait}
-              </Text>
+              <Pressable onLongPress={handleSharePortrait}>
+                <Text
+                  style={{
+                    fontFamily: FONTS.serif,
+                    fontSize: 18,
+                    lineHeight: 18 * 1.9,
+                    color: 'rgba(255,255,255,0.80)',
+                  }}
+                >
+                  {portrait.portrait}
+                </Text>
+              </Pressable>
               <Text
                 style={{
                   fontSize: 11,
@@ -316,6 +318,45 @@ export default function YouScreen() {
           </Pressable>
         </View>
       </ScrollView>
+      {/* Off-screen share card — captured by react-native-view-shot on long-press */}
+      {portrait && (
+        <View
+          ref={shareCardRef}
+          collapsable={false}
+          style={{
+            position: 'absolute',
+            left: -9999,
+            width: 1080,
+            height: 1080,
+            backgroundColor: '#0A0A0A',
+            padding: 48,
+          }}
+        >
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontFamily: FONTS.serif,
+                fontSize: 20,
+                lineHeight: 20 * 1.8,
+                color: 'rgba(255,255,255,0.88)',
+                textAlign: 'center',
+              }}
+            >
+              {portrait.portrait}
+            </Text>
+          </View>
+          <Text
+            style={{
+              fontSize: 12,
+              color: 'rgba(255,255,255,0.3)',
+              fontFamily: FONTS.serif,
+              textAlign: 'center',
+            }}
+          >
+            Anima
+          </Text>
+        </View>
+      )}
     </Animated.View>
   );
 }
