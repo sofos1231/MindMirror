@@ -10,13 +10,12 @@ exports.ChatModule = void 0;
 const common_1 = require("@nestjs/common");
 const chat_controller_js_1 = require("./chat.controller.js");
 const chat_service_js_1 = require("./chat.service.js");
-const places_module_js_1 = require("../places/places.module.js");
 let ChatModule = class ChatModule {
 };
 exports.ChatModule = ChatModule;
 exports.ChatModule = ChatModule = __decorate([
     (0, common_1.Module)({
-        imports: [places_module_js_1.PlacesModule],
+        imports: [],
         controllers: [chat_controller_js_1.ChatController],
         providers: [chat_service_js_1.ChatService],
     })

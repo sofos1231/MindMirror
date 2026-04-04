@@ -1,6 +1,5 @@
 import { SupabaseService } from '../common/supabase/supabase.service.js';
 import { ClaudeService } from '../common/claude/claude.service.js';
-import { PlacesService } from '../places/places.service.js';
 type StreamEvent = {
     type: 'token';
     token: string;
@@ -18,9 +17,8 @@ type StreamEvent = {
 export declare class ChatService {
     private supabaseService;
     private claudeService;
-    private placesService;
     private readonly logger;
-    constructor(supabaseService: SupabaseService, claudeService: ClaudeService, placesService: PlacesService);
+    constructor(supabaseService: SupabaseService, claudeService: ClaudeService);
     private buildSendContext;
     private runExtraction;
     getMessages(userId: string, limit?: number, todayOnly?: boolean): Promise<any[]>;

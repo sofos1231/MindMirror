@@ -601,7 +601,7 @@ Write a warm, reflective journal entry. Respond ONLY in valid JSON:
         }
         return { mood: 'unknown', key_topics: [], summary: '' };
     }
-    async unifiedExtract(recentMessages, existingMemories, existingShadowTopics) {
+    async unifiedExtract(recentMessages, existingMemories, existingShadowTopics = []) {
         const convo = recentMessages.slice(-10).map((m) => `${m.role}: ${m.content}`).join('\n');
         const shadowList = existingShadowTopics.length > 0
             ? existingShadowTopics.map((t) => `- id:${t.id} topic:"${t.topic}"`).join('\n')

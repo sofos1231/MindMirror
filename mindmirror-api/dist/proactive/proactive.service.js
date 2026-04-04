@@ -32,16 +32,6 @@ let ProactiveService = class ProactiveService {
         const memoriesText = memories.length > 0
             ? memories.map((m) => `- ${m.content}`).join('\n')
             : 'No memories yet.';
-        const shadow = await this.supabaseService.getEligibleShadowTopic(userId).catch(() => null);
-        if (shadow) {
-            await this.supabaseService.recordShadowSurfaced(shadow.id).catch(() => { });
-            const count = shadow.mention_count;
-            const question = await this.claudeService
-                .generateSmartDailyQuestion(recentMessages.map((m) => ({ role: m.role, content: m.content })), memoriesText, daysSinceLastConversation, shadow.topic, count)
-                .catch(() => null);
-            if (question)
-                return question;
-        }
         return this.claudeService.generateSmartDailyQuestion(recentMessages.map((m) => ({ role: m.role, content: m.content })), memoriesText, daysSinceLastConversation);
     }
 };

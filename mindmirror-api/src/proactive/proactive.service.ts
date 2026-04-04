@@ -30,27 +30,6 @@ export class ProactiveService {
         ? memories.map((m: any) => `- ${m.content}`).join('\n')
         : 'No memories yet.';
 
-    // Check for an eligible shadow topic (≥2 weeks old, not surfaced recently)
-    const shadow = await this.supabaseService.getEligibleShadowTopic(userId).catch(() => null);
-
-    if (shadow) {
-      // Mark it as surfaced so we don't re-surface for 2 more weeks
-      await this.supabaseService.recordShadowSurfaced(shadow.id).catch(() => {});
-
-      const count = shadow.mention_count;
-      const question = await this.claudeService
-        .generateSmartDailyQuestion(
-          recentMessages.map((m: any) => ({ role: m.role, content: m.content })),
-          memoriesText,
-          daysSinceLastConversation,
-          shadow.topic,
-          count,
-        )
-        .catch(() => null);
-
-      if (question) return question;
-    }
-
     return this.claudeService.generateSmartDailyQuestion(
       recentMessages.map((m: any) => ({ role: m.role, content: m.content })),
       memoriesText,

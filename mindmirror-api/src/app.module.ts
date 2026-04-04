@@ -15,17 +15,10 @@ import { InsightsModule } from './insights/insights.module.js';
 import { MirrorModule } from './mirror/mirror.module.js';
 import { VoiceModule } from './voice/voice.module.js';
 import { ProactiveModule } from './proactive/proactive.module.js';
-import { PeopleModule } from './people/people.module.js';
-import { DnaModule } from './dna/dna.module.js';
-import { ShadowModule } from './shadow/shadow.module.js';
-import { CapsuleModule } from './capsule/capsule.module.js';
-import { HardQuestionModule } from './hard-question/hard-question.module.js';
-import { SharedModule } from './shared/shared.module.js';
 import { DailyObservationModule } from './daily-observation/daily-observation.module.js';
 import { PortraitModule } from './portrait/portrait.module.js';
 import { ChaptersModule } from './chapters/chapters.module.js';
 import { ConversationsModule } from './conversations/conversations.module.js';
-import { PlacesModule } from './places/places.module.js';
 
 @Module({
   imports: [
@@ -45,17 +38,10 @@ import { PlacesModule } from './places/places.module.js';
     MirrorModule,
     VoiceModule,
     ProactiveModule,
-    PeopleModule,
-    DnaModule,
-    ShadowModule,
-    CapsuleModule,
-    HardQuestionModule,
-    SharedModule,
     DailyObservationModule,
     PortraitModule,
     ChaptersModule,
     ConversationsModule,
-    PlacesModule,
   ],
 })
 export class AppModule {}

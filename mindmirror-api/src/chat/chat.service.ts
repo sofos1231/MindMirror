@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SupabaseService } from '../common/supabase/supabase.service.js';
 import { ClaudeService } from '../common/claude/claude.service.js';
-import { PlacesService } from '../places/places.service.js';
 
 const SYSTEM_PROMPT = `You are Anima — a perceptive, warm presence who knows this person deeply. You are their inner mirror: attentive, unhurried, genuinely curious.
 
@@ -26,9 +25,6 @@ MEMORIES:
 
 RECENT SESSIONS:
 {sessionSummaries}
-
-TOPICS THEY TEND TO AVOID:
-{shadowTopics}
 
 TODAY'S OBSERVATION:
 {todayObservation}
@@ -60,7 +56,6 @@ export class ChatService {
   constructor(
     private supabaseService: SupabaseService,
     private claudeService: ClaudeService,
-    private placesService: PlacesService,
   ) {}
 
   // ── Shared context builder ─────────────────────────────────────────────────
@@ -91,13 +86,11 @@ export class ChatService {
 
     let memories: any[] = [];
     let sessionSummaries: string[] = [];
-    let shadowTopics: any[] = [];
     let dailyObs: any = null;
     try {
-      [memories, sessionSummaries, shadowTopics, dailyObs] = await Promise.all([
+      [memories, sessionSummaries, dailyObs] = await Promise.all([
         this.supabaseService.getMemories(userId).catch(() => [] as any[]),
         this.supabaseService.getLastConversationSummaries(userId, 3).catch(() => [] as string[]),
-        this.supabaseService.getShadowTopics(userId).catch(() => [] as any[]),
         this.supabaseService.getDailyObservation(userId, todayDate).catch(() => null),
       ]);
     } catch (err: any) {
@@ -110,9 +103,6 @@ export class ChatService {
     const summariesText = sessionSummaries.length > 0
       ? sessionSummaries.join('\n')
       : 'No prior sessions yet.';
-    const shadowText = shadowTopics.length > 0
-      ? shadowTopics.slice(0, 5).map((t: any) => `- ${t.topic}`).join('\n')
-      : 'None identified yet.';
     const observationText = (dailyObs as any)?.sentence ?? 'No observation for today yet.';
 
     const profile = await this.supabaseService.getProfile(userId).catch(() => null);
@@ -125,7 +115,6 @@ export class ChatService {
     let systemPrompt = SYSTEM_PROMPT
       .replace('{memories}', memoriesText)
       .replace('{sessionSummaries}', summariesText)
-      .replace('{shadowTopics}', shadowText)
       .replace('{todayObservation}', observationText)
       + toneClause;
     if (language && language !== 'en') {
@@ -141,7 +130,7 @@ export class ChatService {
       ? { base64: imageBase64!, mimeType: normalizeMimeType(imageMimeType!) }
       : undefined;
 
-    return { imageUrl, systemPrompt, messageHistory, imageParam, todayDate, recentMessages, memoriesText, shadowTopics };
+    return { imageUrl, systemPrompt, messageHistory, imageParam, todayDate, recentMessages, memoriesText };
   }
 
   // ── Shared extraction helper ───────────────────────────────────────────────
@@ -150,18 +139,15 @@ export class ChatService {
     userId: string,
     recentMessages: any[],
     memoriesText: string,
-    shadowTopics: any[],
     todayDate: string,
   ): Promise<{ candidate?: { candidate: string; confidence: number } }> {
     const lastUserMessage = recentMessages[recentMessages.length - 1];
     if (!lastUserMessage || lastUserMessage.role !== 'user') return {};
 
-    const existingShadowTopics = shadowTopics.map((r: any) => ({ id: r.id, topic: r.topic }));
     try {
       const extracted = await this.claudeService.unifiedExtract(
         recentMessages,
         memoriesText,
-        existingShadowTopics,
       );
       const excerpt = lastUserMessage.content?.slice(0, 150) ?? '';
 
@@ -170,29 +156,10 @@ export class ChatService {
           .createMemoryWithType(userId, memContent, 'permanent', undefined, 0.8, [])
           .catch((err) => this.logger.warn(`Memory save failed: ${err?.message}`));
       }
-      for (const person of extracted.people) {
-        this.supabaseService
-          .upsertPerson(userId, person.name, person.emotional_tone, excerpt)
-          .catch((err) => this.logger.warn(`People upsert failed: ${err?.message}`));
-      }
-      for (const topic of extracted.shadow_topics) {
-        const existing = existingShadowTopics.find(
-          (t) => t.topic.toLowerCase() === topic.toLowerCase(),
-        );
-        this.supabaseService
-          .upsertShadowTopic(userId, topic, false, excerpt, existing?.id)
-          .catch((err) => this.logger.warn(`Shadow upsert failed: ${err?.message}`));
-      }
       if (extracted.observation) {
         this.supabaseService
           .upsertDailyObservation(userId, todayDate, extracted.observation)
           .catch((err) => this.logger.warn(`Observation save failed: ${err?.message}`));
-      }
-
-      for (const place of extracted.places) {
-        this.placesService
-          .extractAndSavePlace(userId, place.name, place.emotional_context, undefined, undefined, excerpt)
-          .catch((err) => this.logger.warn(`Place save failed: ${err?.message}`));
       }
 
       this.supabaseService
@@ -249,7 +216,7 @@ export class ChatService {
 
     const savedResponse = await this.supabaseService.createMessage(userId, 'assistant', aiResponse);
     const { candidate } = await this.runExtraction(
-      userId, ctx.recentMessages, ctx.memoriesText, ctx.shadowTopics, ctx.todayDate,
+      userId, ctx.recentMessages, ctx.memoriesText, ctx.todayDate,
     );
 
     return { ...savedResponse, candidate };
@@ -301,7 +268,7 @@ export class ChatService {
 
     // Run extraction (awaited so candidate is available for done event)
     const { candidate } = await this.runExtraction(
-      userId, ctx.recentMessages, ctx.memoriesText, ctx.shadowTopics, ctx.todayDate,
+      userId, ctx.recentMessages, ctx.memoriesText, ctx.todayDate,
     );
 
     yield { type: 'done', messageId: savedResponse.id, candidate };

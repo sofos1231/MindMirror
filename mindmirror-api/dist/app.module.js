@@ -24,17 +24,10 @@ const insights_module_js_1 = require("./insights/insights.module.js");
 const mirror_module_js_1 = require("./mirror/mirror.module.js");
 const voice_module_js_1 = require("./voice/voice.module.js");
 const proactive_module_js_1 = require("./proactive/proactive.module.js");
-const people_module_js_1 = require("./people/people.module.js");
-const dna_module_js_1 = require("./dna/dna.module.js");
-const shadow_module_js_1 = require("./shadow/shadow.module.js");
-const capsule_module_js_1 = require("./capsule/capsule.module.js");
-const hard_question_module_js_1 = require("./hard-question/hard-question.module.js");
-const shared_module_js_1 = require("./shared/shared.module.js");
 const daily_observation_module_js_1 = require("./daily-observation/daily-observation.module.js");
 const portrait_module_js_1 = require("./portrait/portrait.module.js");
 const chapters_module_js_1 = require("./chapters/chapters.module.js");
 const conversations_module_js_1 = require("./conversations/conversations.module.js");
-const places_module_js_1 = require("./places/places.module.js");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -57,17 +50,10 @@ exports.AppModule = AppModule = __decorate([
             mirror_module_js_1.MirrorModule,
             voice_module_js_1.VoiceModule,
             proactive_module_js_1.ProactiveModule,
-            people_module_js_1.PeopleModule,
-            dna_module_js_1.DnaModule,
-            shadow_module_js_1.ShadowModule,
-            capsule_module_js_1.CapsuleModule,
-            hard_question_module_js_1.HardQuestionModule,
-            shared_module_js_1.SharedModule,
             daily_observation_module_js_1.DailyObservationModule,
             portrait_module_js_1.PortraitModule,
             chapters_module_js_1.ChaptersModule,
             conversations_module_js_1.ConversationsModule,
-            places_module_js_1.PlacesModule,
         ],
     })
 ], AppModule);

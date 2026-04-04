@@ -131,7 +131,7 @@ export class VoiceService {
     // 8. Save AI response
     const savedResponse = await this.supabaseService.createMessage(userId, 'assistant', aiResponse);
 
-    // 9. Extract memory candidate + run unified extraction for full memory/people/shadow saving
+    // 9. Extract memory candidate
     let candidate: { candidate: string; confidence: number } | undefined;
     candidate = await this.claudeService
       .extractCandidateMemory(transcript, memoriesText)
@@ -144,40 +144,6 @@ export class VoiceService {
         .createMemoryWithType(userId, candidate.candidate, 'permanent', undefined, candidate.confidence, [])
         .catch((err: any) => this.logger.warn(`Voice auto-save memory failed: ${err?.message}`));
     }
-
-    // Run unified extraction for people, shadow topics, and lower-confidence memories
-    const shadowTopics = await this.supabaseService.getShadowTopics(userId).catch(() => [] as any[]);
-    const existingShadowTopics = (shadowTopics as any[]).map((t: any) => ({ id: t.id, topic: t.topic }));
-    const allMessages = [
-      { role: 'user' as const, content: transcript },
-      { role: 'assistant' as const, content: aiResponse },
-    ];
-    this.claudeService
-      .unifiedExtract(allMessages, memoriesText, existingShadowTopics)
-      .then((extracted) => {
-        const excerpt = transcript.slice(0, 150);
-        for (const memContent of extracted.memories) {
-          // Skip if already saved as candidate
-          if (candidate && memContent === candidate.candidate) continue;
-          this.supabaseService
-            .createMemoryWithType(userId, memContent, 'permanent', undefined, 0.8, [])
-            .catch((err: any) => this.logger.warn(`Voice memory save failed: ${err?.message}`));
-        }
-        for (const person of extracted.people) {
-          this.supabaseService
-            .upsertPerson(userId, person.name, person.emotional_tone, excerpt)
-            .catch((err: any) => this.logger.warn(`Voice people upsert failed: ${err?.message}`));
-        }
-        for (const topic of extracted.shadow_topics) {
-          const existing = existingShadowTopics.find(
-            (t) => t.topic.toLowerCase() === topic.toLowerCase(),
-          );
-          this.supabaseService
-            .upsertShadowTopic(userId, topic, false, excerpt, existing?.id)
-            .catch((err: any) => this.logger.warn(`Voice shadow upsert failed: ${err?.message}`));
-        }
-      })
-      .catch((err: any) => this.logger.warn(`Voice unified extraction failed: ${err?.message}`));
 
     // 10. Auto-generate journal entry async (non-blocking)
     const today = new Date().toISOString().slice(0, 10);

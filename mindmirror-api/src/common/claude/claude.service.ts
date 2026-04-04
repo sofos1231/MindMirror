@@ -756,7 +756,7 @@ Write a warm, reflective journal entry. Respond ONLY in valid JSON:
   async unifiedExtract(
     recentMessages: { role: string; content: string }[],
     existingMemories: string,
-    existingShadowTopics: Array<{ id: string; topic: string }>,
+    existingShadowTopics: Array<{ id: string; topic: string }> = [],
   ): Promise<{
     memories: string[];
     people: Array<{ name: string; emotional_tone: 'positive' | 'neutral' | 'tense' | 'avoided' }>;

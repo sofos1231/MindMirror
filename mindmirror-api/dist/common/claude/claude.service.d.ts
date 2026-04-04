@@ -137,7 +137,7 @@ export declare class ClaudeService implements OnModuleInit {
     unifiedExtract(recentMessages: {
         role: string;
         content: string;
-    }[], existingMemories: string, existingShadowTopics: Array<{
+    }[], existingMemories: string, existingShadowTopics?: Array<{
         id: string;
         topic: string;
     }>): Promise<{
