@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import Anthropic from '@anthropic-ai/sdk';
 
 const PORTRAIT_PROMPT = readFileSync(resolve(process.cwd(), '../prompts/portrait.md'), 'utf-8');
+const CHAPTERS_PROMPT = readFileSync(resolve(process.cwd(), '../prompts/chapters.md'), 'utf-8');
 
 @Injectable()
 export class ClaudeService implements OnModuleInit {
@@ -881,33 +882,13 @@ Return ONLY valid JSON. No explanation.
     const convo = messages.slice(-100).map((m) => `${m.role}: ${m.content}`).join('\n');
     const journals = journalSummaries.slice(-30).join('\n');
 
-    const prompt = `Identify the distinct life chapters this person has been through based on their conversations, memories, and journal entries. Name each chapter like a book chapter — evocative, specific, true.
-
-Conversations:
-${convo || 'None.'}
-
-Memories:
-${memories || 'None.'}
-
-Journal summaries:
-${journals || 'None.'}
-
-Rules:
-- 1-4 chapters total
-- Titles: short (3-6 words), poetic, specific to THIS person (e.g., "The Year of Almost", "Building Something Quietly")
-- Summary: 1-2 sentences — what defined this phase
-- Mark the most recent chapter as current (is_current: true), all others false
-- If there's only one phase visible, return one chapter
-- Do NOT invent things not evidenced by the data
-
-Respond ONLY in valid JSON:
-{"chapters": [{"title": "...", "summary": "...", "is_current": false}, {"title": "...", "summary": "...", "is_current": true}]}
-If not enough data: {"chapters": []}`;
+    const userMessage = `Conversations:\n${convo || 'None.'}\n\nMemories:\n${memories || 'None.'}\n\nJournal summaries:\n${journals || 'None.'}`;
 
     const response = await this.client.messages.create({
       model: this.model,
       max_tokens: 768,
-      messages: [{ role: 'user', content: prompt }],
+      system: CHAPTERS_PROMPT,
+      messages: [{ role: 'user', content: userMessage }],
     });
 
     const block = response.content[0];

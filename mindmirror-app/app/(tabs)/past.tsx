@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS } from '../../constants/design';
@@ -48,44 +47,30 @@ function entryTitle(entry: JournalEntry): string {
   return words.join(' ');
 }
 
-function daysUntil(isoDate: string): number {
-  return Math.max(0, Math.ceil((new Date(isoDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
-}
-
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function PastScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
   const { memories } = useMemoryStore();
 
-  const [activeChapter, setActiveChapter] = useState<Chapter | null>(null);
+  const [chapters, setChapters] = useState<Chapter[]>([]);
   const [todayEntry, setTodayEntry] = useState<JournalEntry | null>(null);
   const [pastEntries, setPastEntries] = useState<JournalEntry[]>([]);
-  const [capsule, setCapsule] = useState<{ id: string; delivery_date: string; created_at: string } | null>(null);
   const [generatingEntry, setGeneratingEntry] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [chapters, entries, capsules] = await Promise.all([
-          api.chapters.getAll(),
-          api.journal.getEntries(),
-          api.capsule.getAll(),
-        ]);
+        const fetched = await api.chapters.getAll();
+        setChapters(fetched ?? []);
+      } catch { /* fail silently */ }
 
-        const current = chapters.find(c => c.is_current) ?? null;
-        setActiveChapter(current);
-
+      try {
+        const entries = await api.journal.getEntries();
         const todayStr = today();
         const todayE = entries.find(e => e.date === todayStr) ?? null;
         setTodayEntry(todayE);
         setPastEntries(entries.filter(e => e.date !== todayStr).sort((a, b) => b.date.localeCompare(a.date)));
-
-        const future = capsules.filter(c => new Date(c.delivery_date) > new Date());
-        setCapsule(future[0] ?? null);
-      } catch {
-        // fail silently
-      }
+      } catch { /* fail silently */ }
     })();
   }, []);
 
@@ -101,7 +86,8 @@ export default function PastScreen() {
     }
   };
 
-  const chapterDays = activeChapter ? daysAgo(activeChapter.created_at) : 0;
+  const currentChapter = chapters.find(c => c.is_current) ?? null;
+  const previousChapters = chapters.filter(c => !c.is_current);
   const fadeStyle = useFadeOnSwitch();
 
   return (
@@ -116,33 +102,70 @@ export default function PastScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Chapter pill */}
-        {activeChapter && (
-          <Pressable
-            onPress={() => router.push('/(tabs)/you')}
-            style={{
-              alignSelf: 'flex-start',
-              marginHorizontal: 24,
-              marginBottom: 32,
-              backgroundColor: 'rgba(255,255,255,0.04)',
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.08)',
-              borderRadius: 999,
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-            }}
-          >
-            <Text
-              style={{
+        {/* Chapters */}
+        {currentChapter && (
+          <View style={{ marginHorizontal: 24, marginBottom: 40 }}>
+            <Text style={{
+              fontSize: 11,
+              fontFamily: FONTS.sans,
+              textTransform: 'uppercase',
+              letterSpacing: 1.5,
+              color: 'rgba(255,255,255,0.2)',
+              marginBottom: 10,
+            }}>
+              current chapter
+            </Text>
+            <Text style={{
+              fontFamily: FONTS.serif,
+              fontSize: 18,
+              color: 'rgba(255,255,255,0.85)',
+              marginBottom: 6,
+            }}>
+              {currentChapter.title}
+            </Text>
+            {currentChapter.summary && (
+              <Text style={{
                 fontFamily: FONTS.serif,
                 fontStyle: 'italic',
-                fontSize: 13,
+                fontSize: 14,
+                lineHeight: 14 * 1.7,
                 color: 'rgba(255,255,255,0.5)',
-              }}
-            >
-              {activeChapter.title} · {chapterDays} days
-            </Text>
-          </Pressable>
+              }}>
+                {currentChapter.summary}
+              </Text>
+            )}
+
+            {previousChapters.length > 0 && (
+              <View style={{ marginTop: 28 }}>
+                {previousChapters.map((ch, idx) => (
+                  <View key={ch.id}>
+                    {idx > 0 && (
+                      <View style={{ height: 0.5, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 16 }} />
+                    )}
+                    <Text style={{
+                      fontFamily: FONTS.serif,
+                      fontSize: 15,
+                      color: 'rgba(255,255,255,0.6)',
+                      marginBottom: 4,
+                    }}>
+                      {ch.title}
+                    </Text>
+                    {ch.summary && (
+                      <Text style={{
+                        fontFamily: FONTS.serif,
+                        fontStyle: 'italic',
+                        fontSize: 13,
+                        lineHeight: 13 * 1.7,
+                        color: 'rgba(255,255,255,0.35)',
+                      }}>
+                        {ch.summary}
+                      </Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
         )}
 
         {/* Today's entry */}
@@ -212,44 +235,6 @@ export default function PastScreen() {
                 </Text>
               </Pressable>
             )}
-          </View>
-        )}
-
-        {/* Time capsule */}
-        {capsule && (
-          <View
-            style={{
-              marginHorizontal: 24,
-              marginBottom: 40,
-              backgroundColor: 'rgba(255,255,255,0.03)',
-              borderLeftWidth: 2,
-              borderLeftColor: 'rgba(255,45,85,0.4)',
-              borderRadius: 12,
-              padding: 20,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 11,
-                color: 'rgba(255,255,255,0.2)',
-                textTransform: 'uppercase',
-                letterSpacing: 1.5,
-                marginBottom: 8,
-                fontFamily: FONTS.sans,
-              }}
-            >
-              a letter opens in
-            </Text>
-            <Text
-              style={{
-                fontFamily: FONTS.serif,
-                fontSize: 32,
-                fontWeight: '300',
-                color: 'rgba(255,255,255,0.88)',
-              }}
-            >
-              {daysUntil(capsule.delivery_date)} days
-            </Text>
           </View>
         )}
 
