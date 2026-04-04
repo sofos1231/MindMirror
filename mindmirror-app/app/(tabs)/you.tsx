@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Pressable,
+  Share,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -20,6 +21,7 @@ import { api } from '../../services/api';
 import type { Portrait, Chapter, UserProfile } from '../../types';
 
 import { ObservationLine } from '../../components/atoms/ObservationLine';
+import { captureRef } from 'react-native-view-shot';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function accountAgeDays(createdAt: string): number {
@@ -170,6 +172,18 @@ export default function YouScreen() {
   const [portrait, setPortrait] = useState<Portrait | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [history, setHistory] = useState<Portrait[]>([]);
+
+  const shareCardRef = useRef<View>(null);
+
+  const handleSharePortrait = async () => {
+    if (!portrait) return;
+    try {
+      const uri = await captureRef(shareCardRef, { format: 'png', quality: 1 });
+      await Share.share({ url: uri });
+    } catch {
+      // fail silently
+    }
+  };
 
   useEffect(() => {
     (async () => {
