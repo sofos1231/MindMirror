@@ -1,6 +1,10 @@
+import { readFileSync } from 'fs';
+import { resolve } from 'path';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Anthropic from '@anthropic-ai/sdk';
+
+const PORTRAIT_PROMPT = readFileSync(resolve(process.cwd(), '../prompts/portrait.md'), 'utf-8');
 
 @Injectable()
 export class ClaudeService implements OnModuleInit {
@@ -853,34 +857,18 @@ Return ONLY valid JSON. No explanation.
     memories: string,
   ): Promise<{ portrait: string }> {
     const convo = messages.slice(-50).map((m) => `${m.role}: ${m.content}`).join('\n');
-    const prompt = `Write a 3-4 sentence psychological portrait of this person as seen by their AI companion Anima. Third person. Intimate, specific, honest. This is how Anima sees them right now — not a summary, but a portrait. Like a paragraph from a novel about them.
-
-Recent conversations:
-${convo || 'No recent conversations.'}
-
-What is known about this person:
-${memories || 'Nothing remembered yet.'}
-
-Rules:
-- Third person ("She...", "He...", "They...")
-- Specific — reference actual themes, patterns, words from their conversations
-- Not clinical. Not therapeutic. Like a close friend who notices deeply.
-- 3-4 sentences. Each sentence a complete thought.
-- Present tense.
-- Example: "She plans everything and trusts almost nothing. The future is a spreadsheet and the present is something she's always almost in. She knows this about herself, which is why she keeps asking the same question in different clothes."
-
-Respond ONLY in valid JSON:
-{"portrait": "Your portrait here."}`;
+    const userMessage = `Recent conversations:\n${convo || 'No recent conversations.'}\n\nWhat is known about this person:\n${memories || 'Nothing remembered yet.'}`;
 
     const response = await this.client.messages.create({
       model: this.model,
       max_tokens: 512,
-      messages: [{ role: 'user', content: prompt }],
+      system: PORTRAIT_PROMPT,
+      messages: [{ role: 'user', content: userMessage }],
     });
 
     const block = response.content[0];
     if (block && block.type === 'text') {
-      return this.parseJsonResponse(block.text);
+      return { portrait: block.text.trim() };
     }
     return { portrait: '' };
   }
