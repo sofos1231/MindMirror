@@ -10,8 +10,9 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FONTS } from '../../constants/design';
-import { useObservationStore } from '../../stores/observationStore';
 import { useCalendarStore } from '../../stores/calendarStore';
+import { useLanguageStore } from '../../stores/languageStore';
+import { useObservationStore } from '../../stores/observationStore';
 
 export function ObservationLine() {
   const insets = useSafeAreaInsets();
@@ -20,6 +21,7 @@ export function ObservationLine() {
   // Calendar context from notification tap takes precedence over daily observation
   const calendarContext   = useCalendarStore((s) => s.pendingCalendarContext);
   const displaySentence   = calendarContext ?? todaySentence;
+  const isRTL             = useLanguageStore((s) => s.isRTL);
 
   const shotRef = useRef<ViewShot>(null);
 
@@ -136,7 +138,7 @@ export function ObservationLine() {
               fontStyle: 'italic',
               fontSize: 13,
               color: 'rgba(255,255,255,0.2)',
-              textAlign: 'center',
+              textAlign: isRTL ? 'right' : 'left',
               letterSpacing: 0.3,
               lineHeight: 18,
             }}

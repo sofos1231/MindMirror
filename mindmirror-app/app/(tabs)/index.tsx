@@ -90,7 +90,7 @@ export default function NowScreen() {
   const { memories } = useMemoryStore();
   const { pendingCalendarContext, clearPendingContext } = useCalendarStore();
   const { prefillFromObservation, setPrefillFromObservation } = useChatStore();
-  const { language } = useLanguageStore();
+  const { language, isRTL } = useLanguageStore();
   const pendingTellMore = useObservationStore((s) => s.pendingTellMore);
   const todaySentence   = useObservationStore((s) => s.todaySentence);
   const clearTellMore   = useObservationStore((s) => s.clearTellMore);
@@ -980,6 +980,7 @@ export default function NowScreen() {
                   fontFamily: FONTS.serif,
                   fontSize: 17,
                   color: 'rgba(255,255,255,0.88)',
+                  textAlign: isRTL ? 'right' : 'left',
                 }}
                 placeholder=""
                 placeholderTextColor="transparent"
