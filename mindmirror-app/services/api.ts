@@ -15,17 +15,11 @@ import type {
   Insight,
   WeeklyLetter,
   UserProfile,
-  Person,
-  ShadowTopic,
-  SharedConnection,
-  SharedObservation,
   DailyObservation,
   Portrait,
   Chapter,
   AuditEvent,
   Conversation,
-  Place,
-  PlaceContext,
 } from '../types';
 
 /** Returns a fresh access token, refreshing proactively if it expires in <60s. */
@@ -307,74 +301,6 @@ export const api = {
     getSmartQuestion: () => request<{ question: string }>('/proactive/smart-question'),
   },
 
-  // Phase 8 — Shared Anima (architecture stub — UI in v2)
-  shared: {
-    createInvite: () =>
-      request<{ code: string; connectionId: string | null }>('/shared/invite', {
-        method: 'POST',
-        body: '{}',
-      }),
-    join: (code: string) =>
-      request<SharedConnection>('/shared/join', {
-        method: 'POST',
-        body: JSON.stringify({ code }),
-      }),
-    getConnection: () =>
-      request<SharedConnection | null>('/shared/connection'),
-    disconnect: () =>
-      request<{ success: boolean }>('/shared/connection', { method: 'DELETE' }),
-    setMemoryVisibility: (memoryId: string, visibility: 'private' | 'shared') =>
-      request<Memory>(`/shared/memories/${memoryId}/visibility`, {
-        method: 'PATCH',
-        body: JSON.stringify({ visibility }),
-      }),
-    setInsightVisibility: (insightId: string, visibility: 'private' | 'shared') =>
-      request<Insight>(`/shared/insights/${insightId}/visibility`, {
-        method: 'PATCH',
-        body: JSON.stringify({ visibility }),
-      }),
-    getObservations: () =>
-      request<SharedObservation[]>('/shared/observations'),
-  },
-
-  hardQuestion: {
-    getToday: () =>
-      request<{ question: string; date: string; fresh: boolean }>('/hard-question/today'),
-  },
-
-  capsule: {
-    generate: (body: { deliveryDate: string; dnaSections?: Record<string, string> }) =>
-      request<{ id: string; letter: string; deliveryDate: string; generatedAt: string }>(
-        '/capsule/generate',
-        { method: 'POST', body: JSON.stringify(body) }
-      ),
-    getAll: () =>
-      request<Array<{ id: string; delivery_date: string; created_at: string }>>('/capsule'),
-  },
-
-  shadow: {
-    getAll: () => request<ShadowTopic[]>('/shadow'),
-    getOne: (id: string) => request<ShadowTopic>(`/shadow/${id}`),
-    resolve: (id: string) => request<{ success: boolean }>(`/shadow/${id}/resolve`, { method: 'PATCH', body: '{}' }),
-  },
-
-  dna: {
-    generate: () =>
-      request<{ sections: { mostThemselves: string; fearAvoidance: string; recurringTheme: string; wantsMostAsksLeast: string; whoTheyAre: string }; generatedAt: string }>(
-        '/dna/generate',
-        { method: 'POST', body: '{}' }
-      ),
-  },
-
-  people: {
-    getAll: () => request<Person[]>('/people'),
-    getInsights: () => request<string[]>('/people/insights'),
-    getPersonInsights: (id: string) => request<string[]>(`/people/${id}/insights`),
-    updateNotes: (id: string, user_notes: string) =>
-      request<Person>(`/people/${id}`, { method: 'PATCH', body: JSON.stringify({ user_notes }) }),
-    delete: (id: string) => request<void>(`/people/${id}`, { method: 'DELETE' }),
-  },
-
   voice: {
     transcribe: (body: { audioBase64: string; mimeType?: string }) =>
       request<{ transcript: string }>('/voice/transcribe', {
@@ -418,11 +344,6 @@ export const api = {
 
   conversations: {
     getAll: () => request<Conversation[]>('/conversations'),
-  },
-
-  places: {
-    getAll: () => request<Place[]>('/places'),
-    getContext: (id: string) => request<PlaceContext>(`/places/${id}/context`),
   },
 
   journal: {

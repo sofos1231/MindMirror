@@ -119,6 +119,7 @@ export default function NowScreen() {
   const dimTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const errorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const currentResponseRef = useRef('');
 
   // ── Shared values ──────────────────────────────────────────────────────────
@@ -130,6 +131,7 @@ export default function NowScreen() {
   const glowScale = useSharedValue(1);
   const lineOpacity = useSharedValue(0);
   const inputY = useSharedValue(80);
+  const ghostOpacity = useSharedValue(0);
 
   // ── Error display ─────────────────────────────────────────────────────────
   // retryable=true: error persists until user acts (no auto-clear timer)
@@ -148,6 +150,19 @@ export default function NowScreen() {
       errorTimer.current = setTimeout(() => setErrorMsg(null), 6000);
     }
   }, [setStateSync, speakVisible, glowVisible, glowScale, waveOpacity]);
+
+  const hideGhost = useCallback(() => {
+    if (inactivityTimer.current) { clearTimeout(inactivityTimer.current); inactivityTimer.current = null; }
+    ghostOpacity.value = 0;
+  }, [ghostOpacity]);
+
+  const resetInactivityTimer = useCallback(() => {
+    if (inactivityTimer.current) { clearTimeout(inactivityTimer.current); inactivityTimer.current = null; }
+    ghostOpacity.value = 0;
+    inactivityTimer.current = setTimeout(() => {
+      ghostOpacity.value = withTiming(1, { duration: 600 });
+    }, 10 * 60 * 1000);
+  }, [ghostOpacity]);
 
   // ── "speak." breathing loop ────────────────────────────────────────────────
   useEffect(() => {
@@ -393,6 +408,7 @@ export default function NowScreen() {
   const transitionToThinking = useCallback(async () => {
     console.log('[VOICE] transitionToThinking called — appState:', appStateRef.current);
     if (appStateRef.current !== 'recording') return;
+    resetInactivityTimer();
     setStateSync('thinking');
     setAmplitudes(new Array(24).fill(0));
     waveOpacity.value = withTiming(0, { duration: 400 });
@@ -508,9 +524,10 @@ export default function NowScreen() {
 
   // ── Text input mode ────────────────────────────────────────────────────────
   const openInput = useCallback(() => {
+    hideGhost();
     setShowInput(true);
     inputY.value = withTiming(0, { duration: 300 });
-  }, []);
+  }, [hideGhost]);
 
   const closeInput = useCallback(() => {
     setShowInput(false);
@@ -543,16 +560,17 @@ export default function NowScreen() {
     }, [prefillFromObservation, setPrefillFromObservation, openInput]),
   );
 
-  // ── Opening observation "tell me more" → pre-fill chat ─────────────────────
+  // ── Opening observation "tell me more" → auto-send ────────────────────────
   useEffect(() => {
     if (pendingTellMore && todaySentence) {
-      setPrefillFromObservation(`Tell me more about: "${todaySentence}"`);
+      sendText(`Tell me more about: "${todaySentence}"`);
       clearTellMore();
     }
   }, [pendingTellMore]);
 
   const sendText = useCallback(async (text: string) => {
     if (!text.trim()) return;
+    resetInactivityTimer();
     lastUserTextRef.current = text.trim();
     closeInput();
     setStateSync('thinking');
@@ -632,6 +650,10 @@ export default function NowScreen() {
     transform: [{ translateY: inputY.value }],
   }));
 
+  const ghostStyle = useAnimatedStyle(() => ({
+    opacity: ghostOpacity.value,
+  }));
+
   const responseWords = currentResponse.split(' ').filter(Boolean);
   const fadeStyle = useFadeOnSwitch();
 
@@ -694,6 +716,7 @@ export default function NowScreen() {
         <Pressable
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
           onPress={() => {
+            hideGhost();
             console.log('[VOICE] screen tapped — appState:', appStateRef.current);
             if (appStateRef.current === 'thinking') return;
             if (appStateRef.current === 'responding') handleScreenTap();
@@ -795,6 +818,32 @@ export default function NowScreen() {
           )}
         </Pressable>
 
+        {/* Ghost inactivity text */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: H * 0.65,
+              alignItems: 'center',
+            },
+            ghostStyle,
+          ]}
+        >
+          <Text
+            style={{
+              fontFamily: FONTS.serif,
+              fontStyle: 'italic',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.2)',
+            }}
+          >
+            I'll remember this.
+          </Text>
+        </Animated.View>
+
         {/* WaveformCurve */}
         <Animated.View
           pointerEvents="none"
@@ -824,6 +873,7 @@ export default function NowScreen() {
           >
             <Pressable
               onPressIn={() => {
+                hideGhost();
                 console.log('[VOICE] TAP RECEIVED — appState:', appStateRef.current);
                 if (appStateRef.current === 'idle') transitionToRecording();
               }}
@@ -917,7 +967,7 @@ export default function NowScreen() {
               <TextInput
                 autoFocus
                 value={textValue}
-                onChangeText={setTextValue}
+                onChangeText={(v) => { hideGhost(); setTextValue(v); }}
                 returnKeyType="send"
                 onSubmitEditing={() => sendText(textValue)}
                 style={{

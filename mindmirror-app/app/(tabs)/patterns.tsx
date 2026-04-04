@@ -3,22 +3,14 @@ import {
   View,
   Text,
   ScrollView,
-  Pressable,
   StyleSheet,
 } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS, SPRINGS } from '../../constants/design';
-import { useShadowStore } from '../../stores/shadowStore';
 import { useInsightsStore } from '../../stores/insightsStore';
 import { api } from '../../services/api';
-import type { JournalEntry, ShadowTopic, Insight } from '../../types';
+import type { JournalEntry, Insight } from '../../types';
 import { ObservationLine } from '../../components/atoms/ObservationLine';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -53,43 +45,6 @@ function renderMoodSentence(sentence: string, emotionWord: string | null) {
 
 function daysAgo(iso: string): number {
   return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24)));
-}
-
-// ─── Shadow pill ──────────────────────────────────────────────────────────────
-interface ShadowPillProps {
-  topic: ShadowTopic;
-  onResolve: () => void;
-}
-
-function ShadowPill({ topic, onResolve }: ShadowPillProps) {
-  const opacity = useSharedValue(1);
-  const scale = useSharedValue(1);
-
-  const style = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ scale: scale.value }],
-  }));
-
-  const handleLongPress = () => {
-    scale.value = withTiming(0.92, { duration: 100 });
-    opacity.value = withTiming(0, { duration: 300 }, () => {
-      // resolved on JS thread after animation
-    });
-    setTimeout(onResolve, 300);
-  };
-
-  return (
-    <Animated.View style={[styles.shadowPill, style]}>
-      <Pressable
-        onLongPress={handleLongPress}
-        delayLongPress={600}
-        style={{ flexDirection: 'row', alignItems: 'center' }}
-      >
-        <Text style={styles.shadowPillText}>{topic.topic.toLowerCase()}</Text>
-        <Text style={styles.shadowCount}>×{topic.mention_count}</Text>
-      </Pressable>
-    </Animated.View>
-  );
 }
 
 // ─── Mood circles ─────────────────────────────────────────────────────────────
@@ -130,12 +85,10 @@ function MoodCircles({ entries }: MoodCirclesProps) {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function PatternsScreen() {
   const insets = useSafeAreaInsets();
-  const { topics, fetchTopics, resolve } = useShadowStore();
   const { insights, fetchInsights } = useInsightsStore();
   const [entries, setEntries] = useState<JournalEntry[]>([]);
 
   useEffect(() => {
-    fetchTopics();
     fetchInsights();
     (async () => {
       try {
@@ -166,28 +119,6 @@ export default function PatternsScreen() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Things left unsaid */}
-        <Text style={styles.sectionLabel}>things left unsaid</Text>
-
-        {topics.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ gap: 8, paddingRight: 24 }}
-            style={{ marginHorizontal: -24, paddingHorizontal: 24, marginBottom: 40 }}
-          >
-            {topics.map((topic) => (
-              <ShadowPill
-                key={topic.id}
-                topic={topic}
-                onResolve={() => resolve(topic.id)}
-              />
-            ))}
-          </ScrollView>
-        ) : (
-          <Text style={[styles.emptyText, { marginBottom: 40 }]}>nothing avoided yet.</Text>
-        )}
-
         {/* Mood sentence */}
         <View style={{ marginBottom: 16 }}>
           {renderMoodSentence(moodSentence, emotionWord)}
@@ -219,25 +150,6 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.2)',
     marginBottom: 16,
     fontFamily: FONTS.sans,
-  },
-  shadowPill: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-  },
-  shadowPillText: {
-    fontSize: 13,
-    fontFamily: FONTS.serif,
-    color: 'rgba(255,255,255,0.6)',
-  },
-  shadowCount: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.2)',
-    fontFamily: FONTS.sans,
-    marginLeft: 8,
   },
   moodText: {
     fontFamily: FONTS.serif,
