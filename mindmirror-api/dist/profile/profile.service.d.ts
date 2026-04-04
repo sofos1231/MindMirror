@@ -6,6 +6,7 @@ export declare class ProfileService {
     updatePreferences(userId: string, patch: {
         tone?: string;
         preferences?: Record<string, any>;
+        language?: string;
     }): Promise<any>;
     seedProfile(userId: string, data: {
         name: string;

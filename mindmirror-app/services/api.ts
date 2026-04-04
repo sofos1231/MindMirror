@@ -256,7 +256,7 @@ export const api = {
 
   profile: {
     get: () => request<UserProfile>('/profile'),
-    updatePreferences: (patch: { tone?: string; preferences?: Record<string, any> }) =>
+    updatePreferences: (patch: { tone?: string; preferences?: Record<string, any>; language?: string }) =>
       request<UserProfile>('/profile/preferences', { method: 'PATCH', body: JSON.stringify(patch) }),
     seed: (data: { name: string; seed_1: string; seed_2: string; seed_3: string }) =>
       request<{ success: boolean }>('/profile/seed', { method: 'POST', body: JSON.stringify(data) }),

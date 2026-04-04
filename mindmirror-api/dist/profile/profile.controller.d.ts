@@ -6,6 +6,7 @@ export declare class ProfileController {
     updatePreferences(userId: string, body: {
         tone?: string;
         preferences?: Record<string, any>;
+        language?: string;
     }): Promise<any>;
     seedProfile(userId: string, body: {
         name: string;

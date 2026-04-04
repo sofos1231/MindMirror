@@ -16,7 +16,7 @@ export class ProfileController {
   @Patch('preferences')
   async updatePreferences(
     @CurrentUser('userId') userId: string,
-    @Body() body: { tone?: string; preferences?: Record<string, any> },
+    @Body() body: { tone?: string; preferences?: Record<string, any>; language?: string },
   ) {
     return this.profileService.updatePreferences(userId, body);
   }

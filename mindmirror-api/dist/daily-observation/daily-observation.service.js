@@ -41,13 +41,23 @@ let DailyObservationService = DailyObservationService_1 = class DailyObservation
         const memories = allMemories.slice(0, 20);
         if (memories.length === 0)
             return null;
+        const profile = await this.supabaseService.getProfile(userId).catch(() => null);
+        const language = profile?.language ?? 'en';
+        const langNames = {
+            he: 'Hebrew', ar: 'Arabic', fr: 'French', de: 'German',
+            es: 'Spanish', ru: 'Russian', pt: 'Portuguese', zh: 'Chinese',
+            ja: 'Japanese', ko: 'Korean', it: 'Italian',
+        };
+        const languageClause = language !== 'en' && langNames[language]
+            ? `\n\nIMPORTANT: Write the observation in ${langNames[language]}. The sentence must be in ${langNames[language]}.`
+            : '';
         const isNewUser = memories.length < 3;
         const memoriesList = memories
             .map((m, i) => `${i + 1}. ${m.content}`)
             .join('\n');
         const userMessage = isNewUser
-            ? `What this person has chosen to remember:\n\n${memoriesList}\n\nNote: this person is new. These are their onboarding responses only, not accumulated memories. Generate an observation that is personal but appropriately shallow — do not imply patterns or history that don't exist yet.`
-            : `What this person has chosen to remember:\n\n${memoriesList}`;
+            ? `What this person has chosen to remember:\n\n${memoriesList}\n\nNote: this person is new. These are their onboarding responses only, not accumulated memories. Generate an observation that is personal but appropriately shallow — do not imply patterns or history that don't exist yet.${languageClause}`
+            : `What this person has chosen to remember:\n\n${memoriesList}${languageClause}`;
         const delays = [1000, 2000, 4000];
         let lastError;
         for (let attempt = 0; attempt <= delays.length; attempt++) {

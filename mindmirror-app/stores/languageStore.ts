@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { I18nManager } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import i18n from '../i18n';
+import { api } from '../services/api';
 
 const RTL_LANGUAGES = ['he', 'ar'];
 const STORAGE_KEY = 'mindmirror_language';
@@ -29,6 +30,9 @@ export const useLanguageStore = create<LanguageState>((set, get) => ({
     if (isRTL !== wasRTL) {
       I18nManager.forceRTL(isRTL);
     }
+
+    // Persist language server-side so scheduled jobs can use it
+    api.profile.updatePreferences({ language: lang }).catch(() => {});
   },
 
   loadLanguage: async () => {

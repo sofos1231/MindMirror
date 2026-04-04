@@ -9,7 +9,7 @@ export class ProfileService {
     return this.supabaseService.getProfile(userId);
   }
 
-  async updatePreferences(userId: string, patch: { tone?: string; preferences?: Record<string, any> }) {
+  async updatePreferences(userId: string, patch: { tone?: string; preferences?: Record<string, any>; language?: string }) {
     return this.supabaseService.updateProfile(userId, patch);
   }
 
