@@ -820,6 +820,19 @@ export class SupabaseService implements OnModuleInit {
     return data;
   }
 
+  async getMostRecentObservation(userId: string): Promise<any | null> {
+    const { data, error } = await this.client
+      .from('daily_observation')
+      .select('*')
+      .eq('user_id', userId)
+      .order('date', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) { if (this.isMissingTable(error)) return null; throw error; }
+    return data;
+  }
+
   // --- Portraits ---
 
   async getLatestPortrait(userId: string): Promise<any | null> {
@@ -938,6 +951,21 @@ export class SupabaseService implements OnModuleInit {
     return users;
   }
 
+  async getActiveUserIds(days: number): Promise<string[]> {
+    const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+    const { data, error } = await this.client
+      .from('messages')
+      .select('user_id')
+      .gte('created_at', cutoff)
+      .eq('role', 'user');
+
+    if (error) { this.logger.warn(`getActiveUserIds failed: ${error.message}`); return []; }
+
+    const seen = new Set<string>();
+    for (const row of data ?? []) seen.add(row.user_id);
+    return Array.from(seen);
+  }
+
   // --- Privacy ---
 
   async softDeleteMessageRange(userId: string, days: number): Promise<void> {
@@ -973,6 +1001,10 @@ export class SupabaseService implements OnModuleInit {
       this.client.from('daily_sentences').delete().eq('user_id', userId),
       this.client.from('insights').delete().eq('user_id', userId),
       this.client.from('weekly_letters').delete().eq('user_id', userId),
+      this.client.from('daily_observation').delete().eq('user_id', userId),
+      this.client.from('portraits').delete().eq('user_id', userId),
+      this.client.from('chapters').delete().eq('user_id', userId),
+      this.client.from('audit_history').delete().eq('user_id', userId),
     ]);
   }
 

@@ -6,8 +6,11 @@ import {
   Pressable,
   ScrollView,
   Alert,
+  Share,
+  Platform,
   StyleSheet,
 } from 'react-native';
+import * as FileSystem from 'expo-file-system/legacy';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -157,6 +160,9 @@ export default function SettingsScreen() {
   const streakDays = useObservationStore((s) => s.streakDays);
   const { enabled: biometricEnabled, setEnabled: setBiometricEnabled } = useBiometricStore();
 
+  const [forgetExpanded, setForgetExpanded] = useState(false);
+  const [forgetDays, setForgetDays] = useState<7 | 30 | 90>(7);
+
   useEffect(() => { loadTone(); }, []);
 
   const handleBiometricToggle = async (val: boolean) => {
@@ -175,10 +181,25 @@ export default function SettingsScreen() {
 
   const handleExport = async () => {
     try {
-      await api.privacy.export();
-      Alert.alert('exported', 'your data has been prepared for download.');
+      const data = await api.privacy.export();
+      const json = JSON.stringify(data, null, 2);
+      const path = `${FileSystem.cacheDirectory}anima-export-${Date.now()}.json`;
+      await FileSystem.writeAsStringAsync(path, json, { encoding: FileSystem.EncodingType.UTF8 });
+      await Share.share(
+        Platform.OS === 'ios' ? { url: path, title: 'Anima export' } : { message: json, title: 'Anima export' },
+      );
     } catch {
       Alert.alert('error', 'could not export data.');
+    }
+  };
+
+  const handleForgetRange = async () => {
+    try {
+      await api.privacy.forgetRange(forgetDays);
+      Alert.alert('done', `the last ${forgetDays} days of conversations have been removed.`);
+      setForgetExpanded(false);
+    } catch {
+      Alert.alert('error', 'could not remove conversations.');
     }
   };
 
@@ -186,6 +207,7 @@ export default function SettingsScreen() {
     try {
       await api.privacy.deleteAll();
       await signOut();
+      router.replace('/login' as any);
     } catch {
       Alert.alert('error', 'could not delete data.');
     }
@@ -221,7 +243,7 @@ export default function SettingsScreen() {
             {user?.displayName?.toLowerCase() ?? 'you'}
           </Text>
           <Text style={styles.profileStreak}>
-            {streakDays} {streakDays === 1 ? 'day' : 'day'} streak
+            {streakDays} {streakDays === 1 ? 'day' : 'days'} streak
           </Text>
         </View>
 
@@ -251,6 +273,29 @@ export default function SettingsScreen() {
 
         {/* Privacy */}
         <Row label="export my data" onPress={handleExport} />
+        <Hairline />
+        <Row label="forget a period" onPress={() => setForgetExpanded(e => !e)} />
+        {forgetExpanded && (
+          <View style={{ paddingHorizontal: 24, paddingBottom: 20 }}>
+            <Text style={styles.destructiveHint}>
+              permanently removes the last N days of conversations
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
+              {([7, 30, 90] as const).map((d) => (
+                <Pressable
+                  key={d}
+                  onPress={() => setForgetDays(d)}
+                  style={[styles.toneChip, forgetDays === d && styles.toneChipActive]}
+                >
+                  <Text style={[styles.toneChipText, forgetDays === d && { color: COLORS.primary }]}>
+                    {d} days
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <HoldButton label={`hold to forget ${forgetDays} days`} onConfirm={handleForgetRange} />
+          </View>
+        )}
         <Hairline />
 
         {/* Dev zone */}

@@ -325,6 +325,7 @@ export const api = {
 
   observation: {
     getToday: () => request<DailyObservation | null>('/observation/today'),
+    getLatest: () => request<DailyObservation | null>('/observation/latest'),
     generate: () => request<DailyObservation | null>('/observation/generate', { method: 'POST', body: '{}' }),
   },
 

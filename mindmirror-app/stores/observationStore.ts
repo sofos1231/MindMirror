@@ -47,27 +47,45 @@ export const useObservationStore = create<ObservationState>((set) => ({
     const today = new Date().toISOString().split('T')[0]!;
     const lastShown = await secureGet(OBS_DATE_KEY);
     const streak = parseInt(await secureGet(OBS_STREAK_KEY) ?? '0', 10);
+    const alreadyShownToday = lastShown === today;
 
-    if (lastShown === today) {
-      // Already shown today — silently load for persistent line
-      try {
-        const data = await api.observation.getToday();
-        if (data?.sentence) set({ todaySentence: data.sentence, streakDays: streak });
-      } catch {}
-      return;
-    }
-
+    // Step 1: check if today's observation already exists in DB
     try {
-      const data = await api.observation.generate();
-      if (data?.sentence) {
-        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]!;
-        const newStreak = lastShown === yesterday ? streak + 1 : 1;
-        await secureSet(OBS_STREAK_KEY, String(newStreak));
-        set({ todaySentence: data.sentence, streakDays: newStreak, screenVisible: true });
+      const todayData = await api.observation.getToday();
+      if (todayData?.sentence) {
+        if (!alreadyShownToday) {
+          const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]!;
+          const newStreak = lastShown === yesterday ? streak + 1 : 1;
+          await secureSet(OBS_STREAK_KEY, String(newStreak));
+          await secureSet(OBS_DATE_KEY, today);
+          set({ todaySentence: todayData.sentence, streakDays: newStreak, screenVisible: true });
+        } else {
+          set({ todaySentence: todayData.sentence, streakDays: streak });
+        }
+        return;
       }
-    } catch {
-      // Never block app startup
-    }
+    } catch {}
+
+    // Step 2: No today row — show most recent (yesterday's) immediately, no opening screen
+    try {
+      const latest = await api.observation.getLatest();
+      if (latest?.sentence) set({ todaySentence: latest.sentence, streakDays: streak });
+    } catch {}
+
+    // Step 3: Generate today's in background — don't await
+    api.observation.generate().then((data) => {
+      if (data?.sentence) {
+        if (!alreadyShownToday) {
+          const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0]!;
+          const newStreak = lastShown === yesterday ? streak + 1 : 1;
+          secureSet(OBS_STREAK_KEY, String(newStreak));
+          secureSet(OBS_DATE_KEY, today);
+          set({ todaySentence: data.sentence, streakDays: newStreak, screenVisible: true });
+        } else {
+          set({ todaySentence: data.sentence, streakDays: streak });
+        }
+      }
+    }).catch(() => {});
   },
 
   dismiss: (tellMore: boolean) => {

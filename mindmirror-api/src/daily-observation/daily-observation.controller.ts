@@ -13,6 +13,11 @@ export class DailyObservationController {
     return this.service.getToday(userId);
   }
 
+  @Get('latest')
+  getLatest(@CurrentUser('userId') userId: string) {
+    return this.service.getLatest(userId);
+  }
+
   @Post('generate')
   generate(@CurrentUser('userId') userId: string) {
     return this.service.generate(userId);
