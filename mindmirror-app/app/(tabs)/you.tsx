@@ -26,8 +26,50 @@ function accountAgeDays(createdAt: string): number {
   return Math.floor((Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24));
 }
 
-function weekdayLabel(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+function portraitDateLabel(isoDate: string): string {
+  return new Date(isoDate).toLocaleDateString('en-US', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).toLowerCase();
+}
+
+// ─── Portrait history entry ────────────────────────────────────────────────────
+function PortraitHistoryEntry({ item }: { item: Portrait }) {
+  const [expanded, setExpanded] = useState(false);
+  const opacity = useSharedValue(0);
+  const expandedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
+  const firstSentence = item.portrait.match(/^[^.!?]+[.!?]/)?.[0] ?? item.portrait;
+
+  const toggle = () => {
+    if (!expanded) {
+      setExpanded(true);
+      opacity.value = withTiming(1, { duration: 300 });
+    } else {
+      opacity.value = withTiming(0, { duration: 200 });
+      setTimeout(() => setExpanded(false), 200);
+    }
+  };
+
+  return (
+    <Pressable onPress={toggle} style={{ paddingHorizontal: 24, paddingVertical: 14 }}>
+      <Text style={{ fontFamily: FONTS.serif, fontStyle: 'italic', fontSize: 11,
+        color: 'rgba(255,255,255,0.2)', marginBottom: 6 }}>
+        {portraitDateLabel(item.created_at)}
+      </Text>
+      <Text style={{ fontFamily: FONTS.serif, fontSize: 15, lineHeight: 15 * 1.8,
+        color: 'rgba(255,255,255,0.45)' }}>
+        {firstSentence}
+      </Text>
+      {expanded && (
+        <Animated.Text style={[{ fontFamily: FONTS.serif, fontSize: 15, lineHeight: 15 * 1.8,
+          color: 'rgba(255,255,255,0.45)', marginTop: 4 }, expandedStyle]}>
+          {item.portrait.slice(firstSentence.length).trim()}
+        </Animated.Text>
+      )}
+    </Pressable>
+  );
 }
 
 // ─── Row component ─────────────────────────────────────────────────────────────
@@ -127,16 +169,19 @@ export default function YouScreen() {
 
   const [portrait, setPortrait] = useState<Portrait | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [history, setHistory] = useState<Portrait[]>([]);
 
   useEffect(() => {
     (async () => {
       try {
-        const [p, prof] = await Promise.all([
+        const [p, prof, hist] = await Promise.all([
           api.portrait.getLatest(),
           api.profile.get(),
+          api.portrait.history(),
         ]);
         setPortrait(p);
         setProfile(prof);
+        setHistory((hist ?? []).slice(1)); // drop index 0 — same as current portrait
       } catch {
         // fail silently
       }
@@ -144,12 +189,10 @@ export default function YouScreen() {
   }, []);
 
   const ageDays = profile?.created_at ? accountAgeDays(profile.created_at) : 0;
-  const dnaDaysLeft = Math.max(0, 30 - ageDays);
   const auditDaysLeft = Math.max(0, 180 - ageDays);
-  const dnaLocked = ageDays < 30;
   const auditLocked = ageDays < 180;
 
-  const portraitWeekday = portrait?.week_start ? weekdayLabel(portrait.week_start) : '';
+  const portraitLabel = portrait?.created_at ? portraitDateLabel(portrait.created_at) : 'this week';
   const fadeStyle = useFadeOnSwitch();
 
   return (
@@ -186,7 +229,7 @@ export default function YouScreen() {
                   marginTop: 12,
                 }}
               >
-                updated {portraitWeekday}
+                updated {portraitLabel}
               </Text>
             </>
           ) : (
@@ -204,6 +247,23 @@ export default function YouScreen() {
           )}
         </View>
 
+        {/* Portrait history */}
+        {history.length > 0 && (
+          <View style={{ marginBottom: 32 }}>
+            <Text style={{ paddingHorizontal: 24, marginBottom: 8, fontSize: 11,
+              fontFamily: FONTS.serif, fontStyle: 'italic',
+              color: 'rgba(255,255,255,0.15)' }}>
+              previous
+            </Text>
+            {history.map((item, idx) => (
+              <React.Fragment key={item.id}>
+                {idx > 0 && <Hairline />}
+                <PortraitHistoryEntry item={item} />
+              </React.Fragment>
+            ))}
+          </View>
+        )}
+
         {/* Section rows */}
         <SectionRow
           label="memories"
@@ -211,20 +271,8 @@ export default function YouScreen() {
         />
         <Hairline />
         <SectionRow
-          label="world"
-          onPress={() => router.push('/(tabs)/world' as any)}
-        />
-        <Hairline />
-        <SectionRow
           label="patterns"
           onPress={() => router.push('/(tabs)/patterns' as any)}
-        />
-        <Hairline />
-        <SectionRow
-          label="my dna"
-          locked={dnaLocked}
-          unlockDays={dnaDaysLeft}
-          onPress={() => {/* DNA sheet */}}
         />
         <Hairline />
         <SectionRow

@@ -24,6 +24,10 @@ export class PortraitService {
     return this.supabaseService.getLatestPortrait(userId);
   }
 
+  async getAll(userId: string) {
+    return this.supabaseService.getAllPortraits(userId);
+  }
+
   async generate(userId: string) {
     const weekStart = getWeekStart();
 

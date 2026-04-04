@@ -8,6 +8,11 @@ import { CurrentUser } from '../auth/user.decorator.js';
 export class PortraitController {
   constructor(private service: PortraitService) {}
 
+  @Get('history')
+  getAll(@CurrentUser('userId') userId: string) {
+    return this.service.getAll(userId);
+  }
+
   @Get('latest')
   getLatest(@CurrentUser('userId') userId: string) {
     return this.service.getLatest(userId);

@@ -846,6 +846,17 @@ export class SupabaseService implements OnModuleInit {
     return data;
   }
 
+  async getAllPortraits(userId: string): Promise<any[]> {
+    const { data, error } = await this.client
+      .from('portraits')
+      .select('*')
+      .eq('user_id', userId)
+      .order('week_start', { ascending: false });
+
+    if (error) { if (this.isMissingTable(error)) return []; throw error; }
+    return data ?? [];
+  }
+
   // --- Chapters ---
 
   async getChapters(userId: string): Promise<any[]> {

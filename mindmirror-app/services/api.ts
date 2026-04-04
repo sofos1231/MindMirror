@@ -331,6 +331,7 @@ export const api = {
   portrait: {
     getLatest: () => request<Portrait | null>('/portrait/latest'),
     generate: () => request<Portrait | null>('/portrait/generate', { method: 'POST', body: '{}' }),
+    history: () => request<Portrait[]>('/portrait/history'),
   },
 
   chapters: {
