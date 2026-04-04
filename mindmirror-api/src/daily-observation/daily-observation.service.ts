@@ -37,12 +37,16 @@ export class DailyObservationService {
 
     if (memories.length === 0) return null;
 
+    const isNewUser = memories.length < 3;
+
     // Format as a numbered list injected under the required heading
     const memoriesList = memories
       .map((m: any, i: number) => `${i + 1}. ${m.content}`)
       .join('\n');
 
-    const userMessage = `What this person has chosen to remember:\n\n${memoriesList}`;
+    const userMessage = isNewUser
+      ? `What this person has chosen to remember:\n\n${memoriesList}\n\nNote: this person is new. These are their onboarding responses only, not accumulated memories. Generate an observation that is personal but appropriately shallow — do not imply patterns or history that don't exist yet.`
+      : `What this person has chosen to remember:\n\n${memoriesList}`;
 
     try {
       const sentence = await this.claudeService.chat(
